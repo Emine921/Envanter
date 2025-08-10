@@ -2,7 +2,6 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
-const adminRoutes = require('./routes/admin');
 const authRoutes = require('./routes/auth');
 const bcrypt = require('bcrypt');
 const bilgisayarRouter = require('./routes/bilgisayar');
@@ -29,12 +28,9 @@ mongoose
 // Auth rotalarını kullan
 app.use('/api', authRoutes);
 
-// Admin CRUD rotaları
-app.use('/admin', adminRoutes);
 
-// Product rotaları
-const productRoutes = require('./routes/product');
-app.use(productRoutes);
+
+
 
 // Bilgisayar rotasını kullan
 app.use('/api', bilgisayarRouter);
