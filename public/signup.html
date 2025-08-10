@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Üye Ol - Samet Envanter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #db1919, #8b0000);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      padding: 20px;
+    }
+
+    form {
+      background: #fff;
+      color: #000;
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 0 30px rgba(219, 25, 25, 0.6);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    .logo {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 20px auto;
+      border-radius: 50%;
+      border: 3px solid #db1919;
+      object-fit: cover;
+      box-shadow: 0 0 15px rgba(219, 25, 25, 0.7);
+      background: white;
+    }
+
+    h1 {
+      margin-bottom: 25px;
+      font-weight: 600;
+      font-size: 2rem;
+      color: #db1919;
+      letter-spacing: 1px;
+    }
+
+    label {
+      font-weight: 600;
+      margin-bottom: 5px;
+      display: block;
+      text-align: left;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 18px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      outline: none;
+      transition: 0.3s;
+      background-color: #f9f9f9;
+    }
+
+    input:focus {
+      border-color: #db1919;
+      box-shadow: 0 0 8px rgba(219, 25, 25, 0.5);
+      background-color: #fff;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 16px;
+      background: #db1919;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+
+    button:hover {
+      background: #ff3333;
+      box-shadow: 0 0 15px rgba(255, 51, 51, 0.7);
+      transform: scale(1.05);
+    }
+
+    #mesaj {
+      font-weight: bold;
+      margin-top: 12px;
+      color: #d00000;
+      min-height: 24px;
+      text-align: center;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <form id="signupForm" novalidate>
+    <img
+      class="logo"
+      src="https://media.licdn.com/dms/image/v2/C4E0BAQF_TMHtyCA_qg/company-logo_200_200/company-logo_200_200/0/1630614053132/sametgroup_logo?e=2147483647&v=beta&t=WqdjWRAgMPjSqTrGrsXuuRsnWUjIKciP-cj7qsziHpI"
+      alt="Samet Logo"
+    />
+    <h1>Üye Ol</h1>
+
+    <label for="kullaniciAdi">Kullanıcı Adı:</label>
+    <input
+      type="text"
+      id="kullaniciAdi"
+      name="kullaniciAdi"
+      placeholder="Kullanıcı adınızı girin"
+      required
+      autocomplete="username"
+    />
+
+    <label for="email">E-posta:</label>
+    <input
+      type="email"
+      id="email"
+      name="email"
+      placeholder="E-posta adresinizi girin"
+      required
+      autocomplete="email"
+    />
+
+    <label for="sifre">Şifre:</label>
+    <input
+      type="password"
+      id="sifre"
+      name="sifre"
+      placeholder="Şifrenizi girin"
+      required
+      autocomplete="new-password"
+    />
+
+    <button type="submit">Üye Ol</button>
+
+    <p id="mesaj"></p>
+  </form>
+
+  <script src="signup.js"></script>
+</body>
+</html>

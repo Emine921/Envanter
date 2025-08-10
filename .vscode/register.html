@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kayıt Ol</title>
+</head>
+<body>
+  <h1>Kayıt Ol</h1>
+  <form id="register-form">
+    <label for="kullaniciAdi">Kullanıcı Adı:</label><br />
+    <input type="text" id="kullaniciAdi" name="kullaniciAdi" required /><br /><br />
+
+    <label for="email">E-posta:</label><br />
+    <input type="email" id="email" name="email" required /><br /><br />
+
+    <label for="sifre">Şifre:</label><br />
+    <input type="password" id="sifre" name="sifre" required /><br /><br />
+
+    <button type="submit">Kayıt Ol</button>
+  </form>
+
+  <p id="mesaj"></p>
+
+  <script>
+    const form = document.getElementById('register-form');
+    const mesaj = document.getElementById('mesaj');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const kullaniciAdi = form.kullaniciAdi.value.trim();
+      const email = form.email.value.trim();
+      const sifre = form.sifre.value.trim();
+
+      if (!kullaniciAdi || !email || !sifre) {
+        mesaj.textContent = 'Lütfen tüm alanları doldurun.';
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:3004/api/uye-ol', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kullaniciAdi, email, sifre }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          mesaj.style.color = 'green';
+          mesaj.textContent = data.mesaj;
+          form.reset();
+        } else {
+          mesaj.style.color = 'red';
+          mesaj.textContent = data.mesaj || 'Bir hata oluştu.';
+        }
+      } catch (error) {
+        mesaj.style.color = 'red';
+        mesaj.textContent = 'Sunucuya bağlanırken hata oluştu.';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ürünler</title>
+</head>
+<body>
+  <h1>Ürün Listesi</h1>
+  <div id="seciliKategori"></div>
+  <ul id="urunListesi"></ul>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const kategori = params.get('kategori');
+
+    document.getElementById('seciliKategori').textContent = kategori ? `Kategori: ${kategori}` : 'Tüm Ürünler';
+
+    async function urunleriGetir() {
+      try {
+        let url = '/api/urunler';
+        if (kategori) {
+          url += `?kategori=${encodeURIComponent(kategori)}`;
+        }
+        const res = await fetch(url);
+        const urunler = await res.json();
+
+        const liste = document.getElementById('urunListesi');
+        liste.innerHTML = '';
+
+        if (urunler.length === 0) {
+          liste.textContent = 'Bu kategoride ürün bulunmamaktadır.';
+          return;
+        }
+
+        urunler.forEach(urun => {
+          const li = document.createElement('li');
+          li.innerHTML = `
+            ${urun.name} - Stok: ${urun.stock} - Barkod: ${urun.barcode || 'Yok'} - Lokasyon: ${urun.location || 'Belirtilmemiş'}
+            <a href="/urun-duzenle.html?id=${urun._id}">[Düzenle]</a>
+          `;
+          liste.appendChild(li);
+        });
+      } catch (err) {
+        console.error('Ürünler alınamadı:', err);
+      }
+    }
+
+    window.onload = urunleriGetir;
+  </script>
+</body>
+</html>

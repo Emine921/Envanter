@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Admin Paneli</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  /* Genel ayarlar */
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    margin: 0; padding: 0;
+    display: flex;
+    height: 100vh;
+    background: #1a1a1a;
+    color: #eee;
+  }
+
+  /* Sidebar */
+  nav {
+    width: 300px; /* Genişletildi */
+    background: #ba1919;
+    color: white;
+    padding: 25px 25px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+  }
+  nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  nav li {
+    margin: 10px 0;
+    cursor: pointer;
+    padding: 14px 18px; /* Daha büyük padding */
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+    user-select: none;
+    white-space: nowrap; /* Satır kaymasını önler */
+  }
+  nav li:hover {
+    background: #d00000;
+  }
+  nav li.active {
+    background: #ff2a2a;
+    font-weight: 700;
+    box-shadow: 0 0 8px #ff2a2a;
+  }
+
+  /* Envanter altındaki submenu (Bilgisayar burada) */
+  .submenu {
+    margin-left: 5px; /* biraz sola kaydırıldı */
+    font-size: 0.9em;
+    list-style-type: none;
+    padding-left: 0;
+    display: none;
+    color: #f0c0c0;
+    max-width: 230px;
+    overflow-wrap: normal;
+  }
+
+  /* aktif submenu göster */
+  nav li.active > .submenu {
+    display: block;
+  }
+
+  /* Bilgisayar altındaki subsubmenu (Listele, Ekle) */
+  .subsubmenu {
+    margin-left: 3px; /* biraz daha sola kaydırıldı */
+    font-size: 0.9em;
+    list-style-type: none;
+    padding-left: 0;
+    display: none;
+    color: #f0c0c0;
+    max-width: 230px;
+  }
+
+  /* aktif kategori altındaki subsubmenu göster */
+  nav li.active > .submenu > li.active > .subsubmenu {
+    display: block;
+  }
+
+  /* submenu içindeki li aktif olursa arkaplan vs */
+  .submenu > li.active {
+    background: #a71616;
+    border-radius: 6px;
+  }
+
+  .submenu > li:hover {
+    background: #a71616;
+    border-radius: 6px;
+  }
+
+  .submenu > li {
+    padding: 10px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    border-radius: 6px;
+  }
+
+  /* Alt menü öğeleri */
+  .subsubmenu li {
+    cursor: pointer;
+    padding: 10px 18px; /* Daha geniş padding */
+    border-radius: 8px;
+    background-color: #ba1919;
+    color: white;
+    transition: background-color 0.3s ease;
+    width: 100%; /* tam genişlik */
+    text-align: center;
+    margin-bottom: 8px;
+    white-space: nowrap;
+  }
+  .subsubmenu li:hover {
+    background-color: #a01515;
+  }
+
+  /* Ana içerik */
+  main#content {
+    flex: 1;
+    padding: 25px 30px;
+    background: #fff;
+    color: #111;
+    overflow-y: auto;
+    border-radius: 15px 0 0 15px;
+    box-shadow: -5px 0 15px rgba(218, 30, 30, 0.4);
+  }
+
+  main h1, main h2 {
+    color: #ba1919;
+    margin-top: 0;
+  }
+
+  main p {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  /* Formlar */
+  label {
+    display: block;
+    margin-top: 15px;
+    font-weight: 600;
+    color: #ba1919;
+  }
+  input, select {
+    width: 100%;
+    padding: 8px 12px;
+    margin-top: 5px;
+    border: 1.8px solid #ccc;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  input:focus, select:focus {
+    border-color: #d00000;
+    box-shadow: 0 0 8px rgba(208, 0, 0, 0.6);
+    outline: none;
+    background-color: #fff;
+  }
+
+  button {
+    margin-top: 20px;
+    padding: 12px 18px;
+    background: #d00000;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+  }
+  button:hover {
+    background: #ff1e1e;
+    box-shadow: 0 0 15px rgba(255, 30, 30, 0.7);
+    transform: scale(1.05);
+  }
+
+  /* Tablo stili */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  th {
+    background-color: #f2f2f2;
+    color: #ba1919;
+  }
+  tbody tr:hover {
+    background-color: #ffe6e6;
+  }
+
+  /* Modal arkaplan */
+#detayModal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(10, 10, 10, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  justify-content: center;
+  align-items: center;
+  z-index: 1100;
+  padding: 20px;
+}
+
+/* Modal kutusu */
+#detayModal .modal-content {
+  background: linear-gradient(135deg, #fff, #ffe6e6);
+  color: #2a2a2a;
+  padding: 30px 35px 40px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(218, 30, 30, 0.45);
+  position: relative;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  border: 3px solid #d00000;
+  transition: transform 0.25s ease;
+}
+
+/* Modal açılırken hafif büyüme animasyonu */
+#detayModal.show .modal-content {
+  transform: scale(1);
+}
+
+/* Kapatma butonu */
+#modalKapat {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-size: 26px;
+  font-weight: 900;
+  color: #d00000;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: color 0.3s ease, transform 0.15s ease;
+  user-select: none;
+}
+#modalKapat:hover {
+  color: #ff1e1e;
+  transform: rotate(90deg);
+}
+
+/* Başlık */
+#detayModal h2 {
+  margin-top: 0;
+  margin-bottom: 18px;
+  font-weight: 800;
+  color: #b20000;
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(208, 0, 0, 0.6);
+}
+
+/* Detay satırları */
+#modalIcerik p {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 4px solid #d00000;
+  background: #fff0f0;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 3px rgba(255, 0, 0, 0.1);
+  font-weight: 600;
+  color: #6b0000;
+  transition: background-color 0.3s ease;
+}
+
+#modalIcerik p strong {
+  color: #d00000;
+  user-select: text;
+}
+
+
+  /* Filtre input */
+  #filterContainer {
+    margin-bottom: 15px;
+  }
+  #filterSiraNo {
+    width: 250px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1.5px solid #ccc;
+  }
+
+</style>
+</head>
+<body>
+  <nav>
+    <ul>
+      <li id="dashboardMenu" class="active">Dashboard</li>
+      <li id="inventoryMenu">Envanter / Ürünler
+        <ul class="submenu">
+          <li data-category="bilgisayar">Bilgisayar
+            <ul class="subsubmenu">
+              <li data-action="listele" style="cursor:pointer;">Envanterleri Görüntüle</li>
+              <li data-action="ekle" style="cursor:pointer;">Envanter Ekle</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li id="usersMenu">Kullanıcılar</li>
+      <li id="settingsMenu">Ayarlar</li>
+      <!-- Atıl Depo ve Elektronik Atık menüleri kaldırıldı -->
+    </ul>
+  </nav>
+
+  <main id="content">
+    <h1>Dashboard</h1>
+    <p>Burada genel istatistikler ve hızlı erişimler olacak.</p>
+  </main>
+
+  <!-- Modal -->
+  <div id="detayModal">
+    <div class="modal-content">
+      <button id="modalKapat" title="Kapat">✖</button>
+      <h2>Bilgisayar Detayları</h2>
+      <div id="modalIcerik"></div>
+    </div>
+  </div>
+
+  <script>
+    const inventoryMenu = document.getElementById('inventoryMenu');
+    const submenu = inventoryMenu.querySelector('.submenu');
+    const content = document.getElementById('content');
+
+    const bilgisayarCategory = submenu.querySelector('li[data-category="bilgisayar"]');
+    const subsubmenu = bilgisayarCategory.querySelector('.subsubmenu');
+    subsubmenu.style.display = 'none';
+
+    document.getElementById('dashboardMenu').addEventListener('click', () => {
+      closeAllMenus();
+      document.getElementById('dashboardMenu').classList.add('active');
+      content.innerHTML = `<h1>Dashboard</h1><p>Burada genel istatistikler ve hızlı erişimler olacak.</p>`;
+    });
+
+    inventoryMenu.addEventListener('click', (e) => {
+      e.stopPropagation();
+      inventoryMenu.classList.toggle('active');
+      if (submenu.style.display === 'block') {
+        submenu.style.display = 'none';
+        subsubmenu.style.display = 'none';
+      } else {
+        submenu.style.display = 'block';
+      }
+    });
+
+    bilgisayarCategory.addEventListener('click', (e) => {
+      e.stopPropagation();
+      subsubmenu.style.display = subsubmenu.style.display === 'none' ? 'block' : 'none';
+    });
+
+    submenu.querySelectorAll('li[data-category]').forEach(catItem => {
+      catItem.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isActive = catItem.classList.contains('active');
+        submenu.querySelectorAll('li[data-category]').forEach(i => i.classList.remove('active'));
+        if (!isActive) catItem.classList.add('active');
+      });
+    });
+
+    submenu.querySelectorAll('.subsubmenu li').forEach(actionItem => {
+      actionItem.style.cursor = 'pointer';
+      actionItem.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const kategori = actionItem.closest('li[data-category]').getAttribute('data-category');
+        const action = actionItem.getAttribute('data-action');
+
+        closeAllMenus();
+        inventoryMenu.classList.add('active');
+        submenu.style.display = 'block';
+        bilgisayarCategory.classList.add('active');
+        subsubmenu.style.display = 'block';
+        actionItem.classList.add('active');
+
+        if(action === 'ekle' && kategori === 'bilgisayar') {
+          content.innerHTML = bilgisayarFormHTML;
+          attachFormSubmitListener();
+        } else if(action === 'listele' && kategori === 'bilgisayar') {
+          listeleBilgisayarEnvanteri();
+        } else {
+          content.innerHTML = `<h2>${kategori.charAt(0).toUpperCase() + kategori.slice(1)} - ${action.charAt(0).toUpperCase() + action.slice(1)}</h2><p>İlgili işlem burada olacak.</p>`;
+        }
+      });
+    });
+
+    const bilgisayarFormHTML = `
+      <h2>Bilgisayar Envanter Ekle</h2>
+      <form id="bilgisayarForm">
+        <label>SIRA NO:<input type="number" name="siraNo" required></label>
+        <label>LOKASYON:<input type="text" name="lokasyon"></label>
+        <label>DURUM:<input type="text" name="durum" value="aktif"></label>
+        <label>BÖLÜM:<input type="text" name="bolum"></label>
+        <label>AD SOYAD:<input type="text" name="adSoyad"></label>
+        <label>KULLANICI YETKİSİ:<input type="text" name="kullaniciYetkisi"></label>
+        <label>PC NO:<input type="text" name="pcNo"></label>
+        <label>OFFICE:<input type="text" name="office"></label>
+        <label>CİHAZ TÜRÜ:<input type="text" name="cihazTuru"></label>
+        <label>MARKA:<input type="text" name="marka"></label>
+        <label>MODEL:<input type="text" name="model"></label>
+        <label>ÜRÜN NO:<input type="text" name="urunNo"></label>
+        <label>SERİ NO:<input type="text" name="seriNo"></label>
+        <label>CPU:<input type="text" name="cpu"></label>
+        <label>RAM:<input type="text" name="ram"></label>
+        <label>DİSK:<input type="text" name="disk"></label>
+        <label>FİRMA:<input type="text" name="firma"></label>
+        <label>TARİH:<input type="date" name="tarih"></label>
+        <label>FATURA NO:<input type="text" name="faturaNo"></label>
+        <label>MONİTÖR MODEL:<input type="text" name="monitorModel"></label>
+        <label>MONİTÖR NO:<input type="text" name="monitorNo"></label>
+        <label>MONİTÖR SERİ NO:<input type="text" name="monitorSeriNo"></label>
+        <label>MONİTÖR FİRMA:<input type="text" name="monitorFirma"></label>
+        <label>MONİTÖR TARİH:<input type="date" name="monitorTarih"></label>
+        <label>MONİTÖR FATURA NO:<input type="text" name="monitorFaturaNo"></label>
+        <button type="submit">Kaydet</button>
+      </form>
+      <div id="formMesaj"></div>
+    `;
+
+    function listeleBilgisayarEnvanteri() {
+      content.innerHTML = `
+        <h2>Bilgisayar Envanterleri</h2>
+        <div id="filterContainer">
+          <label for="filterSiraNo">Envanter Ara:</label>
+          <input type="text" id="filterSiraNo" placeholder="Sıra No Giriniz...">
+        </div>
+        <div id="tableContainer">
+          <p>Yükleniyor...</p>
+        </div>
+      `;
+
+      fetch('/api/bilgisayar/listele')
+        .then(res => res.json())
+        .then(data => {
+          if(!Array.isArray(data) || data.length === 0) {
+            document.getElementById('tableContainer').innerHTML = '<p>Henüz bilgisayar kaydı yok.</p>';
+            return;
+          }
+
+          // Sadece durum 'atil-depo' veya 'e-atik' olmayanlar gösterilecek (aktifler)
+          const aktifUrunler = data.filter(item => {
+            const d = (item.durum || '').toLowerCase().replace(/[_\s]/g, '-');
+            return d !== 'atil-depo' && d !== 'e-atik';
+          });
+
+          window.bilgisayarData = aktifUrunler;
+          renderBilgisayarTablosu(aktifUrunler);
+
+          const filterInput = document.getElementById('filterSiraNo');
+          filterInput.addEventListener('input', () => {
+            const filtreDegeri = filterInput.value.trim();
+            if (filtreDegeri === '') {
+              renderBilgisayarTablosu(window.bilgisayarData);
+            } else {
+              const filtrelenen = window.bilgisayarData.filter(item =>
+                item.siraNo !== undefined && item.siraNo.toString().startsWith(filtreDegeri)
+              );
+              renderBilgisayarTablosu(filtrelenen);
+            }
+          });
+        })
+        .catch(err => {
+          content.innerHTML = '<p style="color:red;">Listeleme sırasında hata oluştu.</p>';
+          console.error(err);
+        });
+    }
+
+    function renderBilgisayarTablosu(data) {
+      if(!data || data.length === 0) {
+        document.getElementById('tableContainer').innerHTML = '<p>Filtreye uygun kayıt bulunamadı.</p>';
+        return;
+      }
+
+      let tabloHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>SIRA NO</th><th>LOKASYON</th><th>DURUM</th><th>BÖLÜM</th><th>AD SOYAD</th><th>MARKA</th><th>MODEL</th><th>TARİH</th><th>İŞLEM</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      data.forEach((item, index) => {
+        tabloHTML += `
+          <tr>
+            <td>${item.siraNo ?? ''}</td>
+            <td>${item.lokasyon ?? ''}</td>
+            <td>${item.durum ?? ''}</td>
+            <td>${item.bolum ?? ''}</td>
+            <td>${item.adSoyad ?? ''}</td>
+            <td>${item.marka ?? ''}</td>
+            <td>${item.model ?? ''}</td>
+            <td>${item.tarih ? new Date(item.tarih).toLocaleDateString() : ''}</td>
+            <td>
+              <button class="detayBtn" data-index="${index}">Detayları Gör</button>
+              <button class="guncelleBtn" data-index="${index}">Güncelle</button>
+              <button class="silBtn" data-index="${index}">Sil</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tabloHTML += '</tbody></table>';
+      document.getElementById('tableContainer').innerHTML = tabloHTML;
+
+      const detayButonlar = document.querySelectorAll('.detayBtn');
+      const guncelleButonlar = document.querySelectorAll('.guncelleBtn');
+      const silButonlar = document.querySelectorAll('.silBtn');
+
+      const modal = document.getElementById('detayModal');
+      const modalIcerik = document.getElementById('modalIcerik');
+      const modalKapat = document.getElementById('modalKapat');
+
+      detayButonlar.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = btn.getAttribute('data-index');
+          const item = data[i];
+          modalIcerik.innerHTML = detayHTML(item);
+          modal.style.display = 'flex';
+        });
+      });
+
+      guncelleButonlar.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = btn.getAttribute('data-index');
+          const item = data[i];
+          content.innerHTML = bilgisayarFormHTML;
+          setTimeout(() => {
+            const form = document.getElementById('bilgisayarForm');
+            for (const key in item) {
+              if (form.elements[key]) {
+                form.elements[key].value = item[key] ?? '';
+              }
+            }
+            attachFormSubmitListener(item._id, true);
+          }, 50);
+        });
+      });
+
+      silButonlar.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = btn.getAttribute('data-index');
+          const item = data[i];
+          if (confirm(`"${item.marka} ${item.model}" ürünü silmek istediğinize emin misiniz?`)) {
+            fetch(`/api/bilgisayar/sil/${item._id}`, { method: 'DELETE' })
+              .then(res => res.json())
+              .then(result => {
+                alert(result.mesaj || 'Ürün başarıyla silindi.');
+                listeleBilgisayarEnvanteri();
+              })
+              .catch(err => {
+                alert('Silme işlemi sırasında hata oluştu.');
+                console.error(err);
+              });
+          }
+        });
+      });
+
+      modalKapat.onclick = () => modal.style.display = 'none';
+      modal.onclick = (e) => { if(e.target === modal) modal.style.display = 'none'; };
+    }
+
+    function detayHTML(item) {
+      return `
+        <p><strong>SIRA NO:</strong> ${item.siraNo ?? ''}</p>
+        <p><strong>LOKASYON:</strong> ${item.lokasyon ?? ''}</p>
+        <p><strong>DURUM:</strong> ${item.durum ?? ''}</p>
+        <p><strong>BÖLÜM:</strong> ${item.bolum ?? ''}</p>
+        <p><strong>AD SOYAD:</strong> ${item.adSoyad ?? ''}</p>
+        <p><strong>KULLANICI YETKİSİ:</strong> ${item.kullaniciYetkisi ?? ''}</p>
+        <p><strong>PC NO:</strong> ${item.pcNo ?? ''}</p>
+        <p><strong>OFFICE:</strong> ${item.office ?? ''}</p>
+        <p><strong>CİHAZ TÜRÜ:</strong> ${item.cihazTuru ?? ''}</p>
+        <p><strong>MARKA:</strong> ${item.marka ?? ''}</p>
+        <p><strong>MODEL:</strong> ${item.model ?? ''}</p>
+        <p><strong>ÜRÜN NO:</strong> ${item.urunNo ?? ''}</p>
+        <p><strong>SERİ NO:</strong> ${item.seriNo ?? ''}</p>
+        <p><strong>CPU:</strong> ${item.cpu ?? ''}</p>
+        <p><strong>RAM:</strong> ${item.ram ?? ''}</p>
+        <p><strong>DİSK:</strong> ${item.disk ?? ''}</p>
+        <p><strong>FİRMA:</strong> ${item.firma ?? ''}</p>
+        <p><strong>TARİH:</strong> ${item.tarih ? new Date(item.tarih).toLocaleDateString() : ''}</p>
+        <p><strong>FATURA NO:</strong> ${item.faturaNo ?? ''}</p>
+        <p><strong>MONİTÖR MODEL:</strong> ${item.monitorModel ?? ''}</p>
+        <p><strong>MONİTÖR NO:</strong> ${item.monitorNo ?? ''}</p>
+        <p><strong>MONİTÖR SERİ NO:</strong> ${item.monitorSeriNo ?? ''}</p>
+        <p><strong>MONİTÖR FİRMA:</strong> ${item.monitorFirma ?? ''}</p>
+        <p><strong>MONİTÖR TARİH:</strong> ${item.monitorTarih ? new Date(item.monitorTarih).toLocaleDateString() : ''}</p>
+        <p><strong>MONİTÖR FATURA NO:</strong> ${item.monitorFaturaNo ?? ''}</p>
+      `;
+    }
+
+    function attachFormSubmitListener(id = null, updateMode = false) {
+      const form = document.getElementById('bilgisayarForm');
+      const mesajDiv = document.getElementById('formMesaj');
+      mesajDiv.textContent = '';
+      mesajDiv.style.color = 'green';
+
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const jsonData = {};
+        formData.forEach((value, key) => {
+          jsonData[key] = value;
+        });
+
+        const url = updateMode ? `/api/bilgisayar/guncelle/${id}` : '/api/bilgisayar/ekle';
+        const method = updateMode ? 'PUT' : 'POST';
+
+        fetch(url, {
+          method: method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(jsonData)
+        })
+        .then(res => res.json())
+        .then(result => {
+          if(result.hata) {
+            mesajDiv.style.color = 'red';
+            mesajDiv.textContent = result.hata;
+          } else {
+            mesajDiv.style.color = 'green';
+            mesajDiv.textContent = updateMode ? 'Güncelleme başarılı!' : 'Kayıt başarılı!';
+            if (!updateMode) form.reset();
+            setTimeout(() => {
+              listeleBilgisayarEnvanteri();
+            }, 1000);
+          }
+        })
+        .catch(err => {
+          mesajDiv.style.color = 'red';
+          mesajDiv.textContent = 'İşlem sırasında hata oluştu.';
+          console.error(err);
+        });
+      };
+    }
+
+    function closeAllMenus() {
+      document.querySelectorAll('nav ul li').forEach(li => li.classList.remove('active'));
+      submenu.style.display = 'none';
+      subsubmenu.style.display = 'none';
+      submenu.querySelectorAll('li[data-category]').forEach(cat => cat.classList.remove('active'));
+      submenu.querySelectorAll('.subsubmenu li').forEach(subli => subli.classList.remove('active'));
+    }
+
+    // Başlangıçta dashboard göster
+    closeAllMenus();
+    document.getElementById('dashboardMenu').classList.add('active');
+    content.innerHTML = `<h1>Dashboard</h1><p>Burada genel istatistikler ve hızlı erişimler olacak.</p>`;
+  </script>
+</body>
+</html>
