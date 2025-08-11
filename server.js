@@ -38,7 +38,7 @@ app.use('/api', bilgisayarRouter);
 
 
 // Server başlat
-const PORT = 3038;
+const PORT = 3039;
 app.listen(PORT, () => {
   console.log(`Sunucu ${PORT} portunda çalışıyor...`);
 });

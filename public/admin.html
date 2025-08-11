@@ -485,24 +485,29 @@
       `;
   
       data.forEach((item, idx) => {
-        html += `
-          <tr>
-            <td>${item.siraNo ?? ''}</td>
-            <td>${item.lokasyon ?? ''}</td>
-            <td>${item.durum ?? ''}</td>
-            <td>${item.bolum ?? ''}</td>
-            <td>${item.adSoyad ?? ''}</td>
-            <td>${item.marka ?? ''}</td>
-            <td>${item.model ?? ''}</td>
-            <td>${item.tarih ? new Date(item.tarih).toLocaleDateString() : ''}</td>
-            <td>
-              <button class="detayBtn" data-idx="${idx}">Detayları Gör</button>
-              ${atilDepoModu ? `<button class="eAtikBtn" data-id="${item._id}">E-Atığa Gönder</button>` : ''}
-              ${!atilDepoModu && !eAtikModu ? `<button class="guncelleBtn" data-idx="${idx}">Güncelle</button><button class="silBtn" data-id="${item._id}">Atıl Depoya Gönder</button>` : ''}
-            </td>
-          </tr>
-        `;
-      });
+  html += `
+    <tr>
+      <td>${item.siraNo ?? ''}</td>
+      <td>${item.lokasyon ?? ''}</td>
+      <td>${item.durum ?? ''}</td>
+      <td>${item.bolum ?? ''}</td>
+      <td>${item.adSoyad ?? ''}</td>
+      <td>${item.marka ?? ''}</td>
+      <td>${item.model ?? ''}</td>
+      <td>${item.tarih ? new Date(item.tarih).toLocaleDateString() : ''}</td>
+      <td>
+        <button class="detayBtn" data-idx="${idx}">Detayları Gör</button>
+        ${atilDepoModu ? `<button class="eAtikBtn" data-id="${item._id}">E-Atığa Gönder</button>` : ''}
+        ${!atilDepoModu && !eAtikModu ? `
+          <button class="guncelleBtn" data-idx="${idx}">Güncelle</button>
+          <button class="silBtn" data-id="${item._id}">Atıl Depoya Gönder</button>
+          <button class="zimmetBtn" data-idx="${idx}">Zimmet Formu Oluştur</button>
+        ` : ''}
+      </td>
+    </tr>
+  `;
+});
+
   
       html += '</tbody></table>';
       document.getElementById('tableContainer').innerHTML = html;
