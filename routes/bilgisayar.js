@@ -14,13 +14,21 @@ router.post('/bilgisayar/ekle', async (req, res) => {
   }
 });
 
-// Sadece aktif durumdaki ürünleri getir
-router.get('/listele', async (req, res) => {
+// Aktif ve normal envanter ürünlerini listeleme (atil-depo olmayanlar)
+router.get('/bilgisayar/listele', async (req, res) => {
+  const min = parseInt(req.query.minSiraNo) || 0;
+  const max = parseInt(req.query.maxSiraNo) || Number.MAX_SAFE_INTEGER;
+
   try {
-    const bilgisayarlar = await Bilgisayar.find({ durum: 'aktif' }).sort({ siraNo: 1 });
-    res.json(bilgisayarlar);
-  } catch (err) {
-    res.status(500).json({ message: 'Listeleme hatası', error: err.message });
+    const liste = await Bilgisayar.find({
+      siraNo: { $gte: min, $lte: max },
+      durum: { $ne: 'atil-depo' }  // Atıl depo dışındaki ürünler
+    }).sort({ siraNo: 1 });
+
+    res.json(liste);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mesaj: 'Listeleme sırasında hata oluştu.' });
   }
 });
 
