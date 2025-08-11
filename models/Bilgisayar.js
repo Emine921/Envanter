@@ -3,8 +3,8 @@ const mongoose = require('mongoose');
 const bilgisayarSchema = new mongoose.Schema({
   siraNo: { type: Number, required: true },
   lokasyon: String,
-  durum: { type: String, default: 'aktif' }, 
-bolum: String,
+  durum: { type: String, enum: ['aktif', 'pasif'], default: 'aktif' }, 
+  bolum: String,
   adSoyad: String,
   kullaniciYetkisi: String,
   pcNo: String,

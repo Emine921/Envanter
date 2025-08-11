@@ -4,7 +4,6 @@ const Bilgisayar = require('../models/Bilgisayar');
 
 const ATIL_THRESHOLD = 10; // Atıl depodaki ürün sayısı eşik değeri
 
-
 // Yeni bilgisayar kaydı ekleme
 router.post('/bilgisayar/ekle', async (req, res) => {
   try {
@@ -17,7 +16,7 @@ router.post('/bilgisayar/ekle', async (req, res) => {
   }
 });
 
-// Listeleme işlemi 
+// Genel listeleme (sadece aktif ürünler)
 router.get('/bilgisayar/listele', async (req, res) => {
   const min = parseInt(req.query.minSiraNo) || 0;
   const max = parseInt(req.query.maxSiraNo) || Number.MAX_SAFE_INTEGER;
@@ -36,6 +35,27 @@ router.get('/bilgisayar/listele', async (req, res) => {
   }
 });
 
+// Atıl depo ürünlerini listele
+router.get('/bilgisayar/atil-depo', async (req, res) => {
+  try {
+    const atilListe = await Bilgisayar.find({ konum: 'atil-depo' }).sort({ siraNo: 1 });
+    res.json(atilListe);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mesaj: 'Atıl depo listeleme hatası' });
+  }
+});
+
+// Elektronik atık ürünlerini listele
+router.get('/bilgisayar/elektronik-atik', async (req, res) => {
+  try {
+    const eAtikListe = await Bilgisayar.find({ konum: 'elektronik-atik' }).sort({ siraNo: 1 });
+    res.json(eAtikListe);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mesaj: 'Elektronik atık listeleme hatası' });
+  }
+});
 
 // Bilgisayar güncelleme
 router.put('/bilgisayar/guncelle/:id', async (req, res) => {
@@ -53,8 +73,6 @@ router.put('/bilgisayar/guncelle/:id', async (req, res) => {
   }
 });
 
-
-
 // Silme işlemi → aslında konumu 'atil-depo' yapıyoruz
 router.put('/bilgisayar/sil/:id', async (req, res) => {
   try {
@@ -62,18 +80,25 @@ router.put('/bilgisayar/sil/:id', async (req, res) => {
     const bilgisayar = await Bilgisayar.findById(id);
     if (!bilgisayar) return res.status(404).json({ message: 'Ürün bulunamadı' });
 
-    // Konumu atıl depoya taşı
+    console.log('Önce durum:', bilgisayar.durum, 'Konum:', bilgisayar.konum);
+
+    // Konumu atıl depoya taşı ve durumu pasif yap
     bilgisayar.konum = 'atil-depo';
+    bilgisayar.durum = 'pasif';
+
+    console.log('Sonra durum:', bilgisayar.durum, 'Konum:', bilgisayar.konum);
+
     await bilgisayar.save();
 
     // Atıl depo sayısını kontrol et
     const atilSayisi = await Bilgisayar.countDocuments({ konum: 'atil-depo' });
     if (atilSayisi >= ATIL_THRESHOLD) {
       // Eşik aşıldıysa, atıl depodakileri elektronik atığa taşı
-      await Bilgisayar.updateMany(
+      const updateResult = await Bilgisayar.updateMany(
         { konum: 'atil-depo' },
-        { konum: 'elektronik-atik' }
+        { konum: 'elektronik-atik', durum: 'pasif' }
       );
+      console.log(`Atıl depodaki ürünler elektronik atığa taşındı. Güncellenen sayısı: ${updateResult.modifiedCount}`);
     }
 
     res.json({ message: 'Ürün atıl depoya gönderildi.' });
@@ -83,16 +108,6 @@ router.put('/bilgisayar/sil/:id', async (req, res) => {
   }
 });
 
-// Atıl depo ürünlerini listele
-router.get('/bilgisayar/atil-depo', async (req, res) => {
-  try {
-    const liste = await Bilgisayar.find({ konum: 'atil-depo' }).sort({ siraNo: 1 });
-    res.json(liste);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ mesaj: 'Atıl depo listeleme hatası' });
-  }
-});
 // Tek ürünü elektronik atığa gönder
 router.put('/bilgisayar/e-atik/:id', async (req, res) => {
   try {
@@ -101,6 +116,7 @@ router.put('/bilgisayar/e-atik/:id', async (req, res) => {
     if (!bilgisayar) return res.status(404).json({ message: 'Ürün bulunamadı' });
 
     bilgisayar.konum = 'elektronik-atik';
+    bilgisayar.durum = 'pasif';
     await bilgisayar.save();
 
     res.json({ message: 'Ürün elektronik atığa gönderildi.' });
@@ -109,17 +125,5 @@ router.put('/bilgisayar/e-atik/:id', async (req, res) => {
     res.status(500).json({ message: 'E-atığa gönderme hatası', error: err.message });
   }
 });
-
-// Elektronik atık ürünlerini listele
-router.get('/bilgisayar/elektronik-atik', async (req, res) => {
-  try {
-    const liste = await Bilgisayar.find({ konum: 'elektronik-atik' }).sort({ siraNo: 1 });
-    res.json(liste);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ mesaj: 'Elektronik atık listeleme hatası' });
-  }
-});
-
 
 module.exports = router;
