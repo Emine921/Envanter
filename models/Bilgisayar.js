@@ -26,7 +26,11 @@ bolum: String,
   monitorFirma: String,
   monitorTarih: Date,
   monitorFaturaNo: String,
+konum: {
+  type: String,
+  enum: ['aktif', 'atil-depo', 'elektronik-atik'],
+  default: 'aktif'
+}
 
 });
-
 module.exports = mongoose.model('Bilgisayar', bilgisayarSchema);
