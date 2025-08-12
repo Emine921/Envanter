@@ -204,90 +204,90 @@
   }
 
   /* Modal arkaplan */
-#detayModal {
-  display: none;
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(10, 10, 10, 0.75);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  justify-content: center;
-  align-items: center;
-  z-index: 1100;
-  padding: 20px;
-}
+  #detayModal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 10, 10, 0.75);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    justify-content: center;
+    align-items: center;
+    z-index: 1100;
+    padding: 20px;
+  }
 
-/* Modal kutusu */
-#detayModal .modal-content {
-  background: linear-gradient(135deg, #fff, #ffe6e6);
-  color: #2a2a2a;
-  padding: 30px 35px 40px;
-  max-width: 600px;
-  width: 100%;
-  max-height: 85vh;
-  overflow-y: auto;
-  border-radius: 16px;
-  box-shadow: 0 12px 28px rgba(218, 30, 30, 0.45);
-  position: relative;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-  border: 3px solid #d00000;
-  transition: transform 0.25s ease;
-}
+  /* Modal kutusu */
+  #detayModal .modal-content {
+    background: linear-gradient(135deg, #fff, #ffe6e6);
+    color: #2a2a2a;
+    padding: 30px 35px 40px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    box-shadow: 0 12px 28px rgba(218, 30, 30, 0.45);
+    position: relative;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    border: 3px solid #d00000;
+    transition: transform 0.25s ease;
+  }
 
-/* Modal açılırken hafif büyüme animasyonu */
-#detayModal.show .modal-content {
-  transform: scale(1);
-}
+  /* Modal açılırken hafif büyüme animasyonu */
+  #detayModal.show .modal-content {
+    transform: scale(1);
+  }
 
-/* Kapatma butonu */
-#modalKapat {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  font-size: 26px;
-  font-weight: 900;
-  color: #d00000;
-  cursor: pointer;
-  background: transparent;
-  border: none;
-  transition: color 0.3s ease, transform 0.15s ease;
-  user-select: none;
-}
-#modalKapat:hover {
-  color: #ff1e1e;
-  transform: rotate(90deg);
-}
+  /* Kapatma butonu */
+  #modalKapat {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-size: 26px;
+    font-weight: 900;
+    color: #d00000;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    transition: color 0.3s ease, transform 0.15s ease;
+    user-select: none;
+  }
+  #modalKapat:hover {
+    color: #ff1e1e;
+    transform: rotate(90deg);
+  }
 
-/* Başlık */
-#detayModal h2 {
-  margin-top: 0;
-  margin-bottom: 18px;
-  font-weight: 800;
-  color: #b20000;
-  letter-spacing: 0.03em;
-  text-align: center;
-  text-shadow: 0 1px 2px rgba(208, 0, 0, 0.6);
-}
+  /* Başlık */
+  #detayModal h2 {
+    margin-top: 0;
+    margin-bottom: 18px;
+    font-weight: 800;
+    color: #b20000;
+    letter-spacing: 0.03em;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(208, 0, 0, 0.6);
+  }
 
-/* Detay satırları */
-#modalIcerik p {
-  margin: 8px 0;
-  padding: 8px 12px;
-  border-left: 4px solid #d00000;
-  background: #fff0f0;
-  border-radius: 6px;
-  box-shadow: inset 0 1px 3px rgba(255, 0, 0, 0.1);
-  font-weight: 600;
-  color: #6b0000;
-  transition: background-color 0.3s ease;
-}
+  /* Detay satırları */
+  #modalIcerik p {
+    margin: 8px 0;
+    padding: 8px 12px;
+    border-left: 4px solid #d00000;
+    background: #fff0f0;
+    border-radius: 6px;
+    box-shadow: inset 0 1px 3px rgba(255, 0, 0, 0.1);
+    font-weight: 600;
+    color: #6b0000;
+    transition: background-color 0.3s ease;
+  }
 
-#modalIcerik p strong {
-  color: #d00000;
-  user-select: text;
-}
+  #modalIcerik p strong {
+    color: #d00000;
+    user-select: text;
+  }
 
 
   /* Filtre input */
@@ -301,431 +301,443 @@
     border: 1.5px solid #ccc;
   }
 
+  #yeniKayitBtn {
+  float: right;
+  font-size: 16px;          /* Genel button ile aynı */
+  padding: 12px 18px;       /* Genel button ile aynı */
+  background-color: #d00000;
+  color: white;
+  border: none;
+  border-radius: 10px;      /* Genel button ile aynı */
+  cursor: pointer;
+  display: inline-flex;     /* flex ile hizalamaya devam */
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;         /* Genel button ile uyumlu */
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+  position: relative;        /* top: -75px kaldırıldı */
+  top: -65px; 
+}
+
+#yeniKayitBtn:hover {
+  background: #ff1e1e;
+  box-shadow: 0 0 15px rgba(255, 30, 30, 0.7);
+  transform: scale(1.05);
+}
+
+#yeniKayitBtn span {
+  font-weight: 700;    /* Çok koyu yapmaya gerek yok */
+  font-size: 1em;      /* Normal metin boyutu */
+  line-height: 1;
+}
 </style>
 </head>
 <body>
-  <nav>
-    <ul>
-      <li id="dashboardMenu" class="active">Dashboard</li>
-      <li id="inventoryMenu">Envanter / Ürünler
-        <ul class="submenu">
-          <li data-category="bilgisayar">Bilgisayar
-            <ul class="subsubmenu">
-              <li data-action="listele" style="cursor:pointer;">Envanterleri Görüntüle</li>
-              <li data-action="ekle" style="cursor:pointer;">Envanter Ekle</li>
-            </ul>
-          </li>
-        </ul>
-      </li>
-      <li id="atilDepoMenu">Atıl Depo</li>
-      <li id="eAtikMenu">Elektronik Atık</li>
-      <li id="usersMenu">Kullanıcılar</li>
-      <li id="settingsMenu">Ayarlar</li>
-    </ul>
-  </nav>
-  
-  <main id="content">
-    <h1>Dashboard</h1>
-    <p>Burada genel istatistikler ve hızlı erişimler olacak.</p>
-  </main>
-  
-  <!-- Modal -->
-  <div id="detayModal">
-    <div class="modal-content">
-      <button id="modalKapat" title="Kapat">✖</button>
-      <h2>Bilgisayar Detayları</h2>
-      <div id="modalIcerik"></div>
-    </div>
-  </div>
-  
-  <script>
-    const content = document.getElementById('content');
-    const detayModal = document.getElementById('detayModal');
-    const modalIcerik = document.getElementById('modalIcerik');
-    const modalKapat = document.getElementById('modalKapat');
-  
-    // Menü elemanları
-    const dashboardMenu = document.getElementById('dashboardMenu');
-    const inventoryMenu = document.getElementById('inventoryMenu');
-    const bilgisayarCategory = inventoryMenu.querySelector('li[data-category="bilgisayar"]');
-    const subsubmenu = bilgisayarCategory.querySelector('.subsubmenu');
-    subsubmenu.style.display = 'none';
-    const atilDepoMenu = document.getElementById('atilDepoMenu');
-    const eAtikMenu = document.getElementById('eAtikMenu');
-  
-    function closeAllMenus() {
-      document.querySelectorAll('nav ul li').forEach(li => li.classList.remove('active'));
-      subsubmenu.style.display = 'none';
-    }
-  
-    // Menü açma-kapama
-    inventoryMenu.addEventListener('click', (e) => {
-      e.stopPropagation();
-      inventoryMenu.classList.toggle('active');
-      if (subsubmenu.style.display === 'block') subsubmenu.style.display = 'none';
-      else subsubmenu.style.display = 'block';
-    });
-  
-    bilgisayarCategory.addEventListener('click', (e) => {
-      e.stopPropagation();
-      subsubmenu.style.display = subsubmenu.style.display === 'none' ? 'block' : 'none';
-    });
-  
-    // Dashboard tıklandı
-    dashboardMenu.addEventListener('click', () => {
-      closeAllMenus();
-      dashboardMenu.classList.add('active');
-      content.innerHTML = `<h1>Dashboard</h1><p>Burada genel istatistikler ve hızlı erişimler olacak.</p>`;
-    });
-  
-    // Bilgisayar Envanter listeleme
-    function listeleBilgisayarEnvanteri() {
-      closeAllMenus();
-      inventoryMenu.classList.add('active');
-      bilgisayarCategory.classList.add('active');
-      subsubmenu.style.display = 'block';
-      subsubmenu.querySelector('li[data-action="listele"]').classList.add('active');
-  
-      content.innerHTML = `
-        <h2>Bilgisayar Envanterleri</h2>
-        <div id="filterContainer">
-          <label for="filterSiraNo">Sıra No Ara:</label>
-          <input type="text" id="filterSiraNo" placeholder="Sıra No Giriniz...">
-        </div>
-        <div id="tableContainer"><p>Yükleniyor...</p></div>
-      `;
-  
-      fetch('/api/bilgisayar/listele')
-        .then(res => res.json())
-        .then(data => {
-          if (!Array.isArray(data) || data.length === 0) {
-            document.getElementById('tableContainer').innerHTML = '<p>Bilgisayar kaydı bulunamadı.</p>';
-            return;
-          }
-  
-          // Durum aktif, konum aktif olanları filtrele
-          const aktifUrunler = data.filter(item => item.durum === 'aktif' && item.konum === 'aktif');
-  
-          window.bilgisayarData = aktifUrunler;
-          renderBilgisayarTablosu(aktifUrunler, false);
-  
-          document.getElementById('filterSiraNo').addEventListener('input', (e) => {
-            const val = e.target.value.trim();
-            if (val === '') renderBilgisayarTablosu(window.bilgisayarData, false);
-            else {
-              const filtrelenen = window.bilgisayarData.filter(item => item.siraNo.toString().startsWith(val));
-              renderBilgisayarTablosu(filtrelenen, false);
-            }
-          });
-        })
-        .catch(err => {
-          document.getElementById('tableContainer').innerHTML = '<p style="color:red;">Listeleme sırasında hata oluştu.</p>';
-          console.error(err);
-        });
-    }
-  
-    // Atıl Depo listeleme
-    function listeleAtilDepo() {
-      closeAllMenus();
-      atilDepoMenu.classList.add('active');
-      content.innerHTML = `<h2>Atıl Depodaki Ürünler</h2><div id="tableContainer"><p>Yükleniyor...</p></div>`;
-  
-      fetch('/api/bilgisayar/atil-depo')
-        .then(res => res.json())
-        .then(data => {
-          if (!Array.isArray(data) || data.length === 0) {
-            document.getElementById('tableContainer').innerHTML = '<p>Atıl depoda ürün bulunamadı.</p>';
-            return;
-          }
-          renderBilgisayarTablosu(data, true);
-        })
-        .catch(err => {
-          document.getElementById('tableContainer').innerHTML = '<p style="color:red;">Listeleme hatası</p>';
-          console.error(err);
-        });
-    }
-  
-    // Elektronik Atık listeleme
-    function listeleEAtik() {
-      closeAllMenus();
-      eAtikMenu.classList.add('active');
-      content.innerHTML = `<h2>Elektronik Atık Ürünler</h2><div id="tableContainer"><p>Yükleniyor...</p></div>`;
-  
-      fetch('/api/bilgisayar/elektronik-atik')
-        .then(res => res.json())
-        .then(data => {
-          if (!Array.isArray(data) || data.length === 0) {
-            document.getElementById('tableContainer').innerHTML = '<p>Elektronik atıkta ürün bulunamadı.</p>';
-            return;
-          }
-          renderBilgisayarTablosu(data, false, true);
-        })
-        .catch(err => {
-          document.getElementById('tableContainer').innerHTML = '<p style="color:red;">Listeleme hatası</p>';
-          console.error(err);
-        });
-    }
-  
-    // Tablo render fonksiyonu
-    // atilDepoModu = true ise e-atik butonu göster, eAtikModu ise sil/güncelle gizlenir
-    function renderBilgisayarTablosu(data, atilDepoModu = false, eAtikModu = false) {
-      if (!data || data.length === 0) {
-        document.getElementById('tableContainer').innerHTML = '<p>Kayıt bulunamadı.</p>';
-        return;
-      }
-  
-      let html = `
-        <table>
-          <thead>
-            <tr>
-              <th>SIRA NO</th><th>LOKASYON</th><th>DURUM</th><th>BÖLÜM</th><th>AD SOYAD</th><th>MARKA</th><th>MODEL</th><th>TARİH</th><th>İŞLEM</th>
-            </tr>
-          </thead>
-          <tbody>
-      `;
-  
-      data.forEach((item, idx) => {
-  html += `
-    <tr>
-      <td>${item.siraNo ?? ''}</td>
-      <td>${item.lokasyon ?? ''}</td>
-      <td>${item.durum ?? ''}</td>
-      <td>${item.bolum ?? ''}</td>
-      <td>${item.adSoyad ?? ''}</td>
-      <td>${item.marka ?? ''}</td>
-      <td>${item.model ?? ''}</td>
-      <td>${item.tarih ? new Date(item.tarih).toLocaleDateString() : ''}</td>
-      <td>
-        <button class="detayBtn" data-idx="${idx}">Detayları Gör</button>
-        ${atilDepoModu ? `<button class="eAtikBtn" data-id="${item._id}">E-Atığa Gönder</button>` : ''}
-        ${!atilDepoModu && !eAtikModu ? `
-          <button class="guncelleBtn" data-idx="${idx}">Güncelle</button>
-          <button class="silBtn" data-id="${item._id}">Atıl Depoya Gönder</button>
-          <button class="zimmetBtn" data-idx="${idx}">Zimmet Formu Oluştur</button>
-        ` : ''}
-      </td>
-    </tr>
-  `;
-});
+<nav>
+  <ul>
+    <li id="dashboardMenu" class="active">Dashboard</li>
+    <li id="inventoryMenu">Envanter / Ürünler
+      <ul class="submenu">
+        <li data-category="bilgisayar">Bilgisayar
+          <ul class="subsubmenu">
+            <li data-action="listele" style="cursor:pointer;">Envanterleri Görüntüle</li>
+            
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li id="atilDepoMenu">Atıl Depo</li>
+    <li id="eAtikMenu">Elektronik Atık</li>
+    <li id="usersMenu">Kullanıcılar</li>
+    <li id="settingsMenu">Ayarlar</li>
+  </ul>
+</nav>
 
-  
-      html += '</tbody></table>';
-      document.getElementById('tableContainer').innerHTML = html;
-  
-      // Buton eventleri
-  
-      // Detay butonları
-      document.querySelectorAll('.detayBtn').forEach(btn => {
-        btn.onclick = () => {
-          const idx = parseInt(btn.getAttribute('data-idx'));
-          const item = data[idx];
-          modalIcerik.innerHTML = detayHTML(item);
-          detayModal.style.display = 'flex';
-        };
-      });
-  
-      // Güncelle butonları
-      document.querySelectorAll('.guncelleBtn').forEach(btn => {
-        btn.onclick = () => {
-          const idx = parseInt(btn.getAttribute('data-idx'));
-          const item = data[idx];
-          content.innerHTML = bilgisayarFormHTML;
-          setTimeout(() => {
-            const form = document.getElementById('bilgisayarForm');
-            for (const key in item) {
-              if (form.elements[key]) form.elements[key].value = item[key] ?? '';
-            }
-            attachFormSubmitListener(item._id, true);
-          }, 50);
-        };
-      });
-  
-      // Sil (Atıl depoya gönder) butonları
-      document.querySelectorAll('.silBtn').forEach(btn => {
-        btn.onclick = () => {
-          const id = btn.getAttribute('data-id');
-          if (confirm('Bu ürünü atıl depoya göndermek istediğinize emin misiniz?')) {
-            fetch(`/api/bilgisayar/sil/${id}`, { method: 'PUT' })
-              .then(res => res.json())
-              .then(res => {
-                alert(res.message || 'İşlem başarılı.');
-                listeleBilgisayarEnvanteri();
-              })
-              .catch(err => {
-                alert('İşlem sırasında hata oluştu.');
-                console.error(err);
-              });
-          }
-        };
-      });
-  
-      // E-Atığa Gönder butonları (Atıl depo için)
-      document.querySelectorAll('.eAtikBtn').forEach(btn => {
-        btn.onclick = () => {
-          const id = btn.getAttribute('data-id');
-          if (confirm('Bu ürünü elektronik atığa göndermek istediğinize emin misiniz?')) {
-            fetch(`/api/bilgisayar/e-atik/${id}`, { method: 'PUT' })
-              .then(res => res.json())
-              .then(res => {
-                alert(res.message || 'İşlem başarılı.');
-                listeleAtilDepo();
-              })
-              .catch(err => {
-                alert('İşlem sırasında hata oluştu.');
-                console.error(err);
-              });
-          }
-        };
-      });
-    }
-  
-    // Detay modal kapatma
-    modalKapat.onclick = () => detayModal.style.display = 'none';
-    detayModal.onclick = (e) => { if (e.target === detayModal) detayModal.style.display = 'none'; };
-  
-    // Form HTML (senin formun aynen)
-    const bilgisayarFormHTML = `
-      <h2>Bilgisayar Envanter Ekle</h2>
-      <form id="bilgisayarForm">
-        <label>SIRA NO:<input type="number" name="siraNo" required></label>
-        <label>LOKASYON:<input type="text" name="lokasyon"></label>
-        <label>DURUM:<input type="text" name="durum" value="aktif"></label>
-        <label>BÖLÜM:<input type="text" name="bolum"></label>
-        <label>AD SOYAD:<input type="text" name="adSoyad"></label>
-        <label>KULLANICI YETKİSİ:<input type="text" name="kullaniciYetkisi"></label>
-        <label>PC NO:<input type="text" name="pcNo"></label>
-        <label>OFFICE:<input type="text" name="office"></label>
-        <label>CİHAZ TÜRÜ:<input type="text" name="cihazTuru"></label>
-        <label>MARKA:<input type="text" name="marka"></label>
-        <label>MODEL:<input type="text" name="model"></label>
-        <label>ÜRÜN NO:<input type="text" name="urunNo"></label>
-        <label>SERİ NO:<input type="text" name="seriNo"></label>
-        <label>CPU:<input type="text" name="cpu"></label>
-        <label>RAM:<input type="text" name="ram"></label>
-        <label>DİSK:<input type="text" name="disk"></label>
-        <label>FİRMA:<input type="text" name="firma"></label>
-        <label>TARİH:<input type="date" name="tarih"></label>
-        <label>FATURA NO:<input type="text" name="faturaNo"></label>
-        <label>MONİTÖR MODEL:<input type="text" name="monitorModel"></label>
-        <label>MONİTÖR NO:<input type="text" name="monitorNo"></label>
-        <label>MONİTÖR SERİ NO:<input type="text" name="monitorSeriNo"></label>
-        <label>MONİTÖR FİRMA:<input type="text" name="monitorFirma"></label>
-        <label>MONİTÖR TARİH:<input type="date" name="monitorTarih"></label>
-        <label>MONİTÖR FATURA NO:<input type="text" name="monitorFaturaNo"></label>
-        <button type="submit">Kaydet</button>
-      </form>
-      <div id="formMesaj"></div>
-    `;
-  
-    // Form submit işlemi
-    function attachFormSubmitListener(id = null, updateMode = false) {
-      const form = document.getElementById('bilgisayarForm');
-      const mesajDiv = document.getElementById('formMesaj');
-      mesajDiv.textContent = '';
-      mesajDiv.style.color = 'green';
-  
-      form.onsubmit = (e) => {
-        e.preventDefault();
-        const formData = new FormData(form);
-        const jsonData = {};
-        formData.forEach((value, key) => {
-          jsonData[key] = value;
-        });
-  
-        const url = updateMode ? `/api/bilgisayar/guncelle/${id}` : '/api/bilgisayar/ekle';
-        const method = updateMode ? 'PUT' : 'POST';
-  
-        fetch(url, {
-          method: method,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(jsonData)
-        })
-        .then(res => res.json())
-        .then(result => {
-          if(result.hata) {
-            mesajDiv.style.color = 'red';
-            mesajDiv.textContent = result.hata;
-          } else {
-            mesajDiv.style.color = 'green';
-            mesajDiv.textContent = updateMode ? 'Güncelleme başarılı!' : 'Kayıt başarılı!';
-            if (!updateMode) form.reset();
-            setTimeout(() => {
-              listeleBilgisayarEnvanteri();
-            }, 1000);
-          }
-        })
-        .catch(err => {
-          mesajDiv.style.color = 'red';
-          mesajDiv.textContent = 'İşlem sırasında hata oluştu.';
-          console.error(err);
-        });
-      };
-    }
-  
-    // Detay modal içeriği
-    function detayHTML(item) {
-      return `
-        <p><strong>SIRA NO:</strong> ${item.siraNo ?? ''}</p>
-        <p><strong>LOKASYON:</strong> ${item.lokasyon ?? ''}</p>
-        <p><strong>DURUM:</strong> ${item.durum ?? ''}</p>
-        <p><strong>BÖLÜM:</strong> ${item.bolum ?? ''}</p>
-        <p><strong>AD SOYAD:</strong> ${item.adSoyad ?? ''}</p>
-        <p><strong>KULLANICI YETKİSİ:</strong> ${item.kullaniciYetkisi ?? ''}</p>
-        <p><strong>PC NO:</strong> ${item.pcNo ?? ''}</p>
-        <p><strong>OFFICE:</strong> ${item.office ?? ''}</p>
-        <p><strong>CİHAZ TÜRÜ:</strong> ${item.cihazTuru ?? ''}</p>
-        <p><strong>MARKA:</strong> ${item.marka ?? ''}</p>
-        <p><strong>MODEL:</strong> ${item.model ?? ''}</p>
-        <p><strong>ÜRÜN NO:</strong> ${item.urunNo ?? ''}</p>
-        <p><strong>SERİ NO:</strong> ${item.seriNo ?? ''}</p>
-        <p><strong>CPU:</strong> ${item.cpu ?? ''}</p>
-        <p><strong>RAM:</strong> ${item.ram ?? ''}</p>
-        <p><strong>DİSK:</strong> ${item.disk ?? ''}</p>
-        <p><strong>FİRMA:</strong> ${item.firma ?? ''}</p>
-        <p><strong>TARİH:</strong> ${item.tarih ? new Date(item.tarih).toLocaleDateString() : ''}</p>
-        <p><strong>FATURA NO:</strong> ${item.faturaNo ?? ''}</p>
-        <p><strong>MONİTÖR MODEL:</strong> ${item.monitorModel ?? ''}</p>
-        <p><strong>MONİTÖR NO:</strong> ${item.monitorNo ?? ''}</p>
-        <p><strong>MONİTÖR SERİ NO:</strong> ${item.monitorSeriNo ?? ''}</p>
-        <p><strong>MONİTÖR FİRMA:</strong> ${item.monitorFirma ?? ''}</p>
-        <p><strong>MONİTÖR TARİH:</strong> ${item.monitorTarih ? new Date(item.monitorTarih).toLocaleDateString() : ''}</p>
-        <p><strong>MONİTÖR FATURA NO:</strong> ${item.monitorFaturaNo ?? ''}</p>
-      `;
-    }
-  
-    // Menü alt eylemler (Bilgisayar ekle, listele)
-    const listeleBtn = subsubmenu.querySelector('li[data-action="listele"]');
-    const ekleBtn = subsubmenu.querySelector('li[data-action="ekle"]');
-  
-    listeleBtn.addEventListener('click', () => {
-      listeleBilgisayarEnvanteri();
-    });
-  
-    ekleBtn.addEventListener('click', () => {
-      closeAllMenus();
-      inventoryMenu.classList.add('active');
-      bilgisayarCategory.classList.add('active');
-      subsubmenu.style.display = 'block';
-      ekleBtn.classList.add('active');
-  
-      content.innerHTML = bilgisayarFormHTML;
-      attachFormSubmitListener();
-    });
-  
-    // Atıl depo ve elektronik atık menüleri tıklama
-    atilDepoMenu.addEventListener('click', () => {
-      listeleAtilDepo();
-    });
-  
-    eAtikMenu.addEventListener('click', () => {
-      listeleEAtik();
-    });
-  
-    // Sayfa yüklendiğinde Dashboard göster
+<main id="content">
+  <h1>Dashboard</h1>
+  <p>Burada genel istatistikler ve hızlı erişimler olacak.</p>
+</main>
+
+<!-- Modal -->
+<div id="detayModal">
+  <div class="modal-content">
+    <button id="modalKapat" title="Kapat">✖</button>
+    <h2>Bilgisayar Detayları</h2>
+    <div id="modalIcerik"></div>
+  </div>
+</div>
+
+<script>
+  const content = document.getElementById('content');
+  const detayModal = document.getElementById('detayModal');
+  const modalIcerik = document.getElementById('modalIcerik');
+  const modalKapat = document.getElementById('modalKapat');
+
+  // Menü elemanları
+  const dashboardMenu = document.getElementById('dashboardMenu');
+  const inventoryMenu = document.getElementById('inventoryMenu');
+  const bilgisayarCategory = inventoryMenu.querySelector('li[data-category="bilgisayar"]');
+  const subsubmenu = bilgisayarCategory.querySelector('.subsubmenu');
+  subsubmenu.style.display = 'none';
+  const atilDepoMenu = document.getElementById('atilDepoMenu');
+  const eAtikMenu = document.getElementById('eAtikMenu');
+
+  function closeAllMenus() {
+    document.querySelectorAll('nav ul li').forEach(li => li.classList.remove('active'));
+    subsubmenu.style.display = 'none';
+  }
+
+  // Menü açma-kapama
+  inventoryMenu.addEventListener('click', (e) => {
+    e.stopPropagation();
+    inventoryMenu.classList.toggle('active');
+    if (subsubmenu.style.display === 'block') subsubmenu.style.display = 'none';
+    else subsubmenu.style.display = 'block';
+  });
+
+  bilgisayarCategory.addEventListener('click', (e) => {
+    e.stopPropagation();
+    subsubmenu.style.display = subsubmenu.style.display === 'none' ? 'block' : 'none';
+  });
+
+  // Dashboard tıklandı
+  dashboardMenu.addEventListener('click', () => {
     closeAllMenus();
     dashboardMenu.classList.add('active');
     content.innerHTML = `<h1>Dashboard</h1><p>Burada genel istatistikler ve hızlı erişimler olacak.</p>`;
-  </script>
-  
-  </body>
-  </html>
+  });
+
+  // Bilgisayar Envanter listeleme
+  function listeleBilgisayarEnvanteri() {
+    closeAllMenus();
+    inventoryMenu.classList.add('active');
+    bilgisayarCategory.classList.add('active');
+    subsubmenu.style.display = 'block';
+    subsubmenu.querySelector('li[data-action="listele"]').classList.add('active');
+
+    content.innerHTML = `
+      <h2>Bilgisayar Envanterleri</h2>
+      <div id="filterContainer">
+        <div>
+          <label for="filterSiraNo">Sıra No Ara:</label>
+          <input type="text" id="filterSiraNo" placeholder="Sıra No Giriniz...">
+        </div>
+        <!-- Yeni Kayıt Ekle Butonu eklendi -->
+        <button id="yeniKayitBtn" title="Yeni Kayıt Ekle">
+          <span style="font-weight:bold; font-size: 1.3em; margin-right: 6px;">+</span> Yeni Kayıt Ekle
+        </button>
+      </div>
+      <div id="tableContainer"><p>Yükleniyor...</p></div>
+    `;
+
+    // Yeni Kayıt Butonuna tıklama olayı eklendi
+    document.getElementById('yeniKayitBtn').addEventListener('click', () => {
+      content.innerHTML = bilgisayarFormHTML;
+      attachFormSubmitListener();
+    });
+
+    fetch('/api/bilgisayar/listele')
+      .then(res => res.json())
+      .then(data => {
+        if (!Array.isArray(data) || data.length === 0) {
+          document.getElementById('tableContainer').innerHTML = '<p>Bilgisayar kaydı bulunamadı.</p>';
+          return;
+        }
+
+        // Durum aktif, konum aktif olanları filtrele
+        const aktifUrunler = data.filter(item => item.durum === 'aktif' && item.konum === 'aktif');
+
+        window.bilgisayarData = aktifUrunler;
+        renderBilgisayarTablosu(aktifUrunler, false);
+
+        document.getElementById('filterSiraNo').addEventListener('input', (e) => {
+          const val = e.target.value.trim();
+          if (val === '') renderBilgisayarTablosu(window.bilgisayarData, false);
+          else {
+            const filtrelenen = window.bilgisayarData.filter(item => item.siraNo.toString().startsWith(val));
+            renderBilgisayarTablosu(filtrelenen, false);
+          }
+        });
+      })
+      .catch(err => {
+        document.getElementById('tableContainer').innerHTML = '<p style="color:red;">Listeleme sırasında hata oluştu.</p>';
+        console.error(err);
+      });
+  }
+
+  // Atıl Depo listeleme
+  function listeleAtilDepo() {
+    closeAllMenus();
+    atilDepoMenu.classList.add('active');
+    content.innerHTML = `<h2>Atıl Depodaki Ürünler</h2><div id="tableContainer"><p>Yükleniyor...</p></div>`;
+
+    fetch('/api/bilgisayar/atil-depo')
+      .then(res => res.json())
+      .then(data => {
+        if (!Array.isArray(data) || data.length === 0) {
+          document.getElementById('tableContainer').innerHTML = '<p>Atıl depoda ürün bulunamadı.</p>';
+          return;
+        }
+        renderBilgisayarTablosu(data, true);
+      })
+      .catch(err => {
+        document.getElementById('tableContainer').innerHTML = '<p style="color:red;">Listeleme hatası</p>';
+        console.error(err);
+      });
+  }
+
+  // Elektronik Atık listeleme
+  function listeleEAtik() {
+    closeAllMenus();
+    eAtikMenu.classList.add('active');
+    content.innerHTML = `<h2>Elektronik Atık Ürünler</h2><div id="tableContainer"><p>Yükleniyor...</p></div>`;
+
+    fetch('/api/bilgisayar/elektronik-atik')
+      .then(res => res.json())
+      .then(data => {
+        if (!Array.isArray(data) || data.length === 0) {
+          document.getElementById('tableContainer').innerHTML = '<p>Elektronik atıkta ürün bulunamadı.</p>';
+          return;
+        }
+        renderBilgisayarTablosu(data, false, true);
+      })
+      .catch(err => {
+        document.getElementById('tableContainer').innerHTML = '<p style="color:red;">Listeleme hatası</p>';
+        console.error(err);
+      });
+  }
+
+  // Tablo render fonksiyonu
+  // atilDepoModu = true ise e-atik butonu göster, eAtikModu ise sil/güncelle gizlenir
+  function renderBilgisayarTablosu(data, atilDepoModu = false, eAtikModu = false) {
+    if (!data || data.length === 0) {
+      document.getElementById('tableContainer').innerHTML = '<p>Kayıt bulunamadı.</p>';
+      return;
+    }
+
+    let html = `
+      <table>
+        <thead>
+          <tr>
+            <th>SIRA NO</th><th>LOKASYON</th><th>DURUM</th><th>BÖLÜM</th><th>AD SOYAD</th><th>MARKA</th><th>MODEL</th><th>TARİH</th><th>İŞLEM</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    data.forEach((item, idx) => {
+      html += `
+        <tr>
+          <td>${item.siraNo ?? ''}</td>
+          <td>${item.lokasyon ?? ''}</td>
+          <td>${item.durum ?? ''}</td>
+          <td>${item.bolum ?? ''}</td>
+          <td>${item.adSoyad ?? ''}</td>
+          <td>${item.marka ?? ''}</td>
+          <td>${item.model ?? ''}</td>
+          <td>${item.tarih ? new Date(item.tarih).toLocaleDateString() : ''}</td>
+          <td>
+            <button class="detayBtn" data-idx="${idx}">Detayları Gör</button>
+            ${atilDepoModu ? `<button class="eAtikBtn" data-id="${item._id}">E-Atığa Gönder</button>` : ''}
+            ${!atilDepoModu && !eAtikModu ? `
+              <button class="guncelleBtn" data-idx="${idx}">Güncelle</button>
+              <button class="silBtn" data-id="${item._id}">Atıl Depoya Gönder</button>
+              <button class="zimmetBtn" data-idx="${idx}">Zimmet Formu Oluştur</button>
+            ` : ''}
+          </td>
+        </tr>
+      `;
+    });
+
+    html += '</tbody></table>';
+    document.getElementById('tableContainer').innerHTML = html;
+
+    // Buton eventleri
+
+    // Detay butonları
+    document.querySelectorAll('.detayBtn').forEach(btn => {
+      btn.onclick = () => {
+        const idx = parseInt(btn.getAttribute('data-idx'));
+        const item = data[idx];
+        modalIcerik.innerHTML = detayHTML(item);
+        detayModal.style.display = 'flex';
+      };
+    });
+
+    // Güncelle butonları
+    document.querySelectorAll('.guncelleBtn').forEach(btn => {
+      btn.onclick = () => {
+        const idx = parseInt(btn.getAttribute('data-idx'));
+        const item = data[idx];
+        content.innerHTML = bilgisayarFormHTML;
+        setTimeout(() => {
+          const form = document.getElementById('bilgisayarForm');
+          for (const key in item) {
+            if (form.elements[key]) form.elements[key].value = item[key] ?? '';
+          }
+          attachFormSubmitListener(item._id, true);
+        }, 50);
+      };
+    });
+
+    // Sil (Atıl depoya gönder) butonları
+    document.querySelectorAll('.silBtn').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute('data-id');
+        if (confirm('Bu ürünü atıl depoya göndermek istediğinize emin misiniz?')) {
+          fetch(`/api/bilgisayar/sil/${id}`, { method: 'PUT' })
+            .then(res => res.json())
+            .then(res => {
+              alert(res.message || 'İşlem başarılı.');
+              listeleBilgisayarEnvanteri();
+            })
+            .catch(err => {
+              alert('İşlem sırasında hata oluştu.');
+              console.error(err);
+            });
+        }
+      };
+    });
+
+    // E-Atığa Gönder butonları (Atıl depo için)
+    document.querySelectorAll('.eAtikBtn').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute('data-id');
+        if (confirm('Bu ürünü elektronik atığa göndermek istediğinize emin misiniz?')) {
+          fetch(`/api/bilgisayar/e-atik/${id}`, { method: 'PUT' })
+            .then(res => res.json())
+            .then(res => {
+              alert(res.message || 'İşlem başarılı.');
+              listeleAtilDepo();
+            })
+            .catch(err => {
+              alert('İşlem sırasında hata oluştu.');
+              console.error(err);
+            });
+        }
+      };
+    });
+  }
+
+  // Detay modal kapatma
+  modalKapat.onclick = () => detayModal.style.display = 'none';
+  detayModal.onclick = (e) => { if (e.target === detayModal) detayModal.style.display = 'none'; };
+
+  // Form HTML (senin formun aynen)
+  const bilgisayarFormHTML = `
+    <h2>Bilgisayar Envanter Ekle</h2>
+    <form id="bilgisayarForm">
+      <label>SIRA NO:<input type="number" name="siraNo" required></label>
+      <label>LOKASYON:<input type="text" name="lokasyon"></label>
+      <label>DURUM:<input type="text" name="durum" value="aktif"></label>
+      <label>BÖLÜM:<input type="text" name="bolum"></label>
+      <label>AD SOYAD:<input type="text" name="adSoyad"></label>
+      <label>KULLANICI YETKİSİ:<input type="text" name="kullaniciYetkisi"></label>
+      <label>PC NO:<input type="text" name="pcNo"></label>
+      <label>OFFICE:<input type="text" name="office"></label>
+      <label>MARKA:<input type="text" name="marka"></label>
+      <label>MODEL:<input type="text" name="model"></label>
+      <label>İŞLETİM SİSTEMİ:<input type="text" name="isletimSistemi"></label>
+      <label>İŞLEMCİ:<input type="text" name="islemci"></label>
+      <label>RAM:<input type="text" name="ram"></label>
+      <label>DEPOLAMA:<input type="text" name="depolama"></label>
+      <label>EKRAN:<input type="text" name="ekran"></label>
+      <label>TARİH:<input type="date" name="tarih"></label>
+      <button type="submit">Kaydet</button>
+      <div id="formMesaj"></div>
+    </form>
+  `;
+
+  // Form submit handler
+  function attachFormSubmitListener(id = null, guncellemeModu = false) {
+    const form = document.getElementById('bilgisayarForm');
+    const mesajDiv = document.getElementById('formMesaj');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+      const obj = {};
+      formData.forEach((v, k) => obj[k] = v);
+
+      // id varsa PUT, yoksa POST
+      const url = id ? `/api/bilgisayar/guncelle/${id}` : '/api/bilgisayar/ekle';
+      const method = id ? 'PUT' : 'POST';
+
+      fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(obj),
+      })
+      .then(res => res.json())
+      .then(res => {
+        if (res.error) {
+          mesajDiv.style.color = 'red';
+          mesajDiv.textContent = 'Hata: ' + res.error;
+        } else {
+          mesajDiv.style.color = 'green';
+          mesajDiv.textContent = 'Başarıyla kaydedildi.';
+          setTimeout(() => {
+            listeleBilgisayarEnvanteri();
+          }, 1200);
+        }
+      })
+      .catch(err => {
+        mesajDiv.style.color = 'red';
+        mesajDiv.textContent = 'Sunucu hatası oluştu.';
+        console.error(err);
+      });
+    }, { once: true });
+  }
+
+  // Detay modal içeriği oluşturma
+  function detayHTML(item) {
+    return `
+      <table>
+        <tr><th>SIRA NO</th><td>${item.siraNo ?? ''}</td></tr>
+        <tr><th>LOKASYON</th><td>${item.lokasyon ?? ''}</td></tr>
+        <tr><th>DURUM</th><td>${item.durum ?? ''}</td></tr>
+        <tr><th>BÖLÜM</th><td>${item.bolum ?? ''}</td></tr>
+        <tr><th>AD SOYAD</th><td>${item.adSoyad ?? ''}</td></tr>
+        <tr><th>KULLANICI YETKİSİ</th><td>${item.kullaniciYetkisi ?? ''}</td></tr>
+        <tr><th>PC NO</th><td>${item.pcNo ?? ''}</td></tr>
+        <tr><th>OFFICE</th><td>${item.office ?? ''}</td></tr>
+        <tr><th>MARKA</th><td>${item.marka ?? ''}</td></tr>
+        <tr><th>MODEL</th><td>${item.model ?? ''}</td></tr>
+        <tr><th>İŞLETİM SİSTEMİ</th><td>${item.isletimSistemi ?? ''}</td></tr>
+        <tr><th>İŞLEMCİ</th><td>${item.islemci ?? ''}</td></tr>
+        <tr><th>RAM</th><td>${item.ram ?? ''}</td></tr>
+        <tr><th>DEPOLAMA</th><td>${item.depolama ?? ''}</td></tr>
+        <tr><th>EKRAN</th><td>${item.ekran ?? ''}</td></tr>
+        <tr><th>TARİH</th><td>${item.tarih ? new Date(item.tarih).toLocaleDateString() : ''}</td></tr>
+      </table>
+    `;
+  }
+
+  // Menü alt menü click eventleri
+  subsubmenu.querySelectorAll('li').forEach(li => {
+    li.addEventListener('click', () => {
+      const action = li.getAttribute('data-action');
+      if (action === 'listele') listeleBilgisayarEnvanteri();
+      else if (action === 'ekle') {
+        closeAllMenus();
+        inventoryMenu.classList.add('active');
+        bilgisayarCategory.classList.add('active');
+        subsubmenu.style.display = 'block';
+        li.classList.add('active');
+        content.innerHTML = bilgisayarFormHTML;
+        attachFormSubmitListener();
+      }
+    });
+  });
+
+  // Diğer menüler tıklama
+  atilDepoMenu.addEventListener('click', listeleAtilDepo);
+  eAtikMenu.addEventListener('click', listeleEAtik);
+
+  // Başlangıçta dashboard göster
+  dashboardMenu.click();
+
+</script>
+</body>
+</html>
