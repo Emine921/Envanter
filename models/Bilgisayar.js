@@ -22,10 +22,7 @@ const bilgisayarSchema = new mongoose.Schema({
   faturaNo: String,
   monitorModel: String,
   monitorNo: String,
-  monitorSeriNo: String,
-  monitorFirma: String,
-  monitorTarih: Date,
-  monitorFaturaNo: String,
+  
 konum: {
   type: String,
   enum: ['aktif', 'atil-depo', 'elektronik-atik'],

@@ -519,7 +519,7 @@
       <table>
         <thead>
           <tr>
-            <th>SIRA NO</th><th>LOKASYON</th><th>DURUM</th><th>BÖLÜM</th><th>AD SOYAD</th><th>MARKA</th><th>MODEL</th><th>TARİH</th><th>İŞLEM</th>
+            <th>SIRA NO</th><th>SERİ NO</th><th>DURUM</th><th>BÖLÜM</th><th>AD SOYAD</th><th>MARKA</th><th>MODEL</th><th>TARİH</th><th>İŞLEM</th>
           </tr>
         </thead>
         <tbody>
@@ -529,7 +529,7 @@
       html += `
         <tr>
           <td>${item.siraNo ?? ''}</td>
-          <td>${item.lokasyon ?? ''}</td>
+          <td>${item.seriNo ?? ''}</td>
           <td>${item.durum ?? ''}</td>
           <td>${item.bolum ?? ''}</td>
           <td>${item.adSoyad ?? ''}</td>
@@ -626,26 +626,90 @@
   // Form HTML (senin formun aynen)
   const bilgisayarFormHTML = `
     <h2>Bilgisayar Envanter Ekle</h2>
-    <form id="bilgisayarForm">
-      <label>SIRA NO:<input type="number" name="siraNo" required></label>
-      <label>LOKASYON:<input type="text" name="lokasyon"></label>
-      <label>DURUM:<input type="text" name="durum" value="aktif"></label>
-      <label>BÖLÜM:<input type="text" name="bolum"></label>
-      <label>AD SOYAD:<input type="text" name="adSoyad"></label>
-      <label>KULLANICI YETKİSİ:<input type="text" name="kullaniciYetkisi"></label>
-      <label>PC NO:<input type="text" name="pcNo"></label>
-      <label>OFFICE:<input type="text" name="office"></label>
-      <label>MARKA:<input type="text" name="marka"></label>
-      <label>MODEL:<input type="text" name="model"></label>
-      <label>İŞLETİM SİSTEMİ:<input type="text" name="isletimSistemi"></label>
-      <label>İŞLEMCİ:<input type="text" name="islemci"></label>
-      <label>RAM:<input type="text" name="ram"></label>
-      <label>DEPOLAMA:<input type="text" name="depolama"></label>
-      <label>EKRAN:<input type="text" name="ekran"></label>
-      <label>TARİH:<input type="date" name="tarih"></label>
-      <button type="submit">Kaydet</button>
-      <div id="formMesaj"></div>
-    </form>
+<form id="bilgisayarForm">
+  <label>SIRA NO:
+    <input type="number" name="siraNo" required>
+  </label>
+  <label>LOKASYON:
+    <input type="text" name="lokasyon">
+  </label>
+  <label>DURUM:
+    <select name="durum">
+      <option value="aktif" selected>aktif</option>
+      <option value="pasif">pasif</option>
+    </select>
+  </label>
+  <label>BÖLÜM:
+    <input type="text" name="bolum">
+  </label>
+  <label>AD SOYAD:
+    <input type="text" name="adSoyad">
+  </label>
+  <label>KULLANICI YETKİSİ:
+    <input type="text" name="kullaniciYetkisi">
+  </label>
+  <label>PC NO:
+    <input type="text" name="pcNo">
+  </label>
+  <label>OFFICE:
+    <input type="text" name="office">
+  </label>
+  <label>CIHAZ TÜRÜ:
+    <input type="text" name="cihazTuru">
+  </label>
+  <label>MARKA:
+    <input type="text" name="marka">
+  </label>
+  <label>MODEL:
+    <input type="text" name="model">
+  </label>
+  <label>ÜRÜN NO:
+    <input type="text" name="urunNo">
+  </label>
+  <label>SERİ NO:
+    <input type="text" name="seriNo">
+  </label>
+  <label>CPU:
+    <input type="text" name="cpu">
+  </label>
+  <label>RAM:
+    <input type="text" name="ram">
+  </label>
+  <label>DİSK:
+    <input type="text" name="disk">
+  </label>
+  <label>FİRMA:
+    <input type="text" name="firma">
+  </label>
+  <label>TARİH:
+    <input type="date" name="tarih">
+  </label>
+  <label>FATURA NO:
+    <input type="text" name="faturaNo">
+  </label>
+  <label>MONİTOR MODEL:
+    <input type="text" name="monitorModel">
+  </label>
+  <label>MONİTOR NO:
+    <input type="text" name="monitorNo">
+  </label>
+  <label> SERİ NO:
+    <input type="text" name="monitorSeriNo">
+  </label>
+  <label> FİRMA:
+    <input type="text" name="monitorFirma">
+  </label>
+  <label> TARİH:
+    <input type="date" name="monitorTarih">
+  </label>
+  <label> FATURA NO:
+    <input type="text" name="monitorFaturaNo">
+  </label>
+  
+  <button type="submit">Kaydet</button>
+  <div id="formMesaj"></div>
+</form>
+
   `;
 
   // Form submit handler
@@ -694,23 +758,34 @@
   function detayHTML(item) {
     return `
       <table>
-        <tr><th>SIRA NO</th><td>${item.siraNo ?? ''}</td></tr>
-        <tr><th>LOKASYON</th><td>${item.lokasyon ?? ''}</td></tr>
-        <tr><th>DURUM</th><td>${item.durum ?? ''}</td></tr>
-        <tr><th>BÖLÜM</th><td>${item.bolum ?? ''}</td></tr>
-        <tr><th>AD SOYAD</th><td>${item.adSoyad ?? ''}</td></tr>
-        <tr><th>KULLANICI YETKİSİ</th><td>${item.kullaniciYetkisi ?? ''}</td></tr>
-        <tr><th>PC NO</th><td>${item.pcNo ?? ''}</td></tr>
-        <tr><th>OFFICE</th><td>${item.office ?? ''}</td></tr>
-        <tr><th>MARKA</th><td>${item.marka ?? ''}</td></tr>
-        <tr><th>MODEL</th><td>${item.model ?? ''}</td></tr>
-        <tr><th>İŞLETİM SİSTEMİ</th><td>${item.isletimSistemi ?? ''}</td></tr>
-        <tr><th>İŞLEMCİ</th><td>${item.islemci ?? ''}</td></tr>
-        <tr><th>RAM</th><td>${item.ram ?? ''}</td></tr>
-        <tr><th>DEPOLAMA</th><td>${item.depolama ?? ''}</td></tr>
-        <tr><th>EKRAN</th><td>${item.ekran ?? ''}</td></tr>
-        <tr><th>TARİH</th><td>${item.tarih ? new Date(item.tarih).toLocaleDateString() : ''}</td></tr>
-      </table>
+  <tr><th>SIRA NO</th><td>${item.siraNo ?? ''}</td></tr>
+  <tr><th>LOKASYON</th><td>${item.lokasyon ?? ''}</td></tr>
+  <tr><th>DURUM</th><td>${item.durum ?? ''}</td></tr>
+  <tr><th>BÖLÜM</th><td>${item.bolum ?? ''}</td></tr>
+  <tr><th>AD SOYAD</th><td>${item.adSoyad ?? ''}</td></tr>
+  <tr><th>KULLANICI YETKİSİ</th><td>${item.kullaniciYetkisi ?? ''}</td></tr>
+  <tr><th>PC NO</th><td>${item.pcNo ?? ''}</td></tr>
+  <tr><th>OFFICE</th><td>${item.office ?? ''}</td></tr>
+  <tr><th>CIHAZ TÜRÜ</th><td>${item.cihazTuru ?? ''}</td></tr>
+  <tr><th>MARKA</th><td>${item.marka ?? ''}</td></tr>
+  <tr><th>MODEL</th><td>${item.model ?? ''}</td></tr>
+  <tr><th>ÜRÜN NO</th><td>${item.urunNo ?? ''}</td></tr>
+  <tr><th>SERİ NO</th><td>${item.seriNo ?? ''}</td></tr>
+  <tr><th>CPU</th><td>${item.cpu ?? ''}</td></tr>
+  <tr><th>RAM</th><td>${item.ram ?? ''}</td></tr>
+  <tr><th>DİSK</th><td>${item.disk ?? ''}</td></tr>
+  <tr><th>FİRMA</th><td>${item.firma ?? ''}</td></tr>
+  <tr><th>TARİH</th><td>${item.tarih ? new Date(item.tarih).toLocaleDateString() : ''}</td></tr>
+  <tr><th>FATURA NO</th><td>${item.faturaNo ?? ''}</td></tr>
+  <tr><th>MONİTOR MODEL</th><td>${item.monitorModel ?? ''}</td></tr>
+  <tr><th>MONİTOR NO</th><td>${item.monitorNo ?? ''}</td></tr>
+  <tr><th>MONİTOR SERİ NO</th><td>${item.seriNo ?? ''}</td></tr>
+  <tr><th>MONİTOR FİRMA</th><td>${item.firma ?? ''}</td></tr>
+  <tr><th>MONİTOR TARİH</th><td>${item.tarih ? new Date(item.monitorTarih).toLocaleDateString() : ''}</td></tr>
+  <tr><th>MONİTOR FATURA NO</th><td>${item.faturaNo ?? ''}</td></tr>
+  
+</table>
+
     `;
   }
 
