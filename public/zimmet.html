@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zimmet Formu Önizleme</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; }
+  .form-group { margin-bottom: 15px; }
+  label { display: block; margin-bottom: 5px; font-weight: bold; }
+  input { width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc; }
+  .btn { padding: 10px 20px; background-color: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; }
+  .btn:disabled { background-color: #999; cursor: not-allowed; }
+  pre { background: #f5f5f5; padding: 15px; border-radius: 5px; }
+</style>
+</head>
+<body>
+
+<h1>📋 Zimmet Formu Önizleme</h1>
+
+<form id="zimmetForm">
+    <input type="hidden" id="urunId" value="">
+
+    <div class="form-group">
+        <label for="adSoyad">Ad Soyad (DB)</label>
+        <input type="text" id="adSoyad" readonly>
+    </div>
+
+    <div class="form-group">
+        <label for="model">Model (DB)</label>
+        <input type="text" id="model" readonly>
+    </div>
+
+    <div class="form-group">
+        <label for="seriNo">Seri No (DB)</label>
+        <input type="text" id="seriNo" readonly>
+    </div>
+
+    <div class="form-group">
+        <label for="urunNo">Ürün No (DB)</label>
+        <input type="text" id="urunNo" readonly>
+    </div>
+
+    <div class="form-group">
+        <label for="email">E-mail (Elle Doldur)</label>
+        <input type="email" id="email" placeholder="E-mail adresi girin">
+    </div>
+
+    <div class="form-group">
+        <label for="computerName">Computer Name (Elle Doldur)</label>
+        <input type="text" id="computerName" placeholder="Bilgisayar adı girin">
+    </div>
+
+    <div class="form-group">
+        <label for="geciciSifre">Geçici Şifre (Elle Doldur)</label>
+        <input type="text" id="geciciSifre" placeholder="Geçici şifre girin">
+    </div>
+
+    <div class="form-group">
+        <label for="webmail">Webmail (Elle Doldur)</label>
+        <input type="text" id="webmail" placeholder="Webmail girin">
+    </div>
+
+    <div class="form-group">
+        <label for="teslimEdenIsmi">Teslim Eden (Elle Doldur)</label>
+        <input type="text" id="teslimEdenIsmi" placeholder="Teslim eden kişi adı">
+    </div>
+
+    <button type="submit" class="btn" id="submitBtn">📄 Zimmet Formu Oluştur</button>
+    <div id="successMessage" style="color:green; margin-top:10px; display:none;">✅ Zimmet formu oluşturuldu!</div>
+    <div id="errorMessage" style="color:red; margin-top:10px; display:none;">❌ Hata oluştu</div>
+</form>
+
+<h2>Önizleme</h2>
+<pre id="zimmetPreview"></pre>
+
+<script>
+// Query param'den ID al
+function getQueryParam(param) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(param);
+}
+
+// Bilgisayar bilgisi fetch et ve formu doldur
+async function loadBilgisayarData(id) {
+    if (!id) {
+        console.log('❌ ID bulunamadı!');
+        return;
+    }
+
+    console.log('🔍 Fetching ID:', id);
+    
+    try {
+        const url = `/api/bilgisayar/${id}`;
+        console.log('📡 Request URL:', url);
+        
+        const res = await fetch(url);
+        console.log('📊 Response status:', res.status);
+        console.log('📊 Response headers:', res.headers);
+        
+        if (!res.ok) {
+            const errorText = await res.text();
+            console.log('❌ Error response body:', errorText);
+            throw new Error(`HTTP ${res.status}: ${errorText}`);
+        }
+        
+        const bilgisayar = await res.json();
+        console.log('✅ Received data:', bilgisayar);
+        
+        // Form doldur...
+        document.getElementById('urunId').value = bilgisayar._id;
+        document.getElementById('adSoyad').value = bilgisayar.adSoyad || '';
+        document.getElementById('model').value = bilgisayar.model || '';
+        document.getElementById('seriNo').value = bilgisayar.seriNo || '';
+        document.getElementById('urunNo').value = bilgisayar.urunNo || '';
+
+        updatePreview();
+    } catch (err) {
+        console.error('🚨 Full error object:', err);
+        document.getElementById('errorMessage').textContent = "❌ " + err.message;
+        document.getElementById('errorMessage').style.display = 'block';
+    }
+}
+// Önizleme güncelle
+function updatePreview() {
+    const preview = document.getElementById('zimmetPreview');
+    const tarih = new Date().toLocaleDateString();
+    preview.textContent = `
+Tarih: ${tarih}
+
+Aşağıda modeli ve seri numarası yazılı Bilgisayar Sn. ${document.getElementById('adSoyad').value}'a geçici süreliğine teslim edilmiştir.
+
+Modeli: ${document.getElementById('model').value}
+Serial No: ${document.getElementById('seriNo').value}
+Ürün No: ${document.getElementById('urunNo').value}
+Computer Name: ${document.getElementById('computerName').value}
+Kullanıcı Adı: ${document.getElementById('adSoyad').value}
+Geçici Şifre: ${document.getElementById('geciciSifre').value}
+e-mail: ${document.getElementById('email').value}
+webmail: ${document.getElementById('webmail').value}
+
+☐ Disk formatlanması yapıldı.
+☐ İşletim sistemi yüklendi.
+☐ Uygulamalar yüklendi.
+☐ Sıfır makine verildi.
+
+NOT: Bilgisayara Limewire, Bearshare, Bittorent, E-donkey vs. Programların yüklenmesi yasaktır. Ayrıca Lisanssız bütün programların yüklenmesi yasaktır.
+
+Teslim Eden                              Teslim Alan
+${document.getElementById('teslimEdenIsmi').value}                    ${document.getElementById('adSoyad').value}
+
+_________________                        _________________
+     İmza                                     İmza
+    `;
+}
+
+// Form input değişimlerini preview’a bağla
+['computerName','geciciSifre','webmail','teslimEdenIsmi','email'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updatePreview);
+});
+
+// Form submit
+document.getElementById('zimmetForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+
+    try {
+        const formData = {
+            urunId: document.getElementById('urunId').value,
+            adSoyad: document.getElementById('adSoyad').value,
+            model: document.getElementById('model').value,
+            seriNo: document.getElementById('seriNo').value,
+            urunNo: document.getElementById('urunNo').value,
+            email: document.getElementById('email').value,
+            computerName: document.getElementById('computerName').value,
+            geciciSifre: document.getElementById('geciciSifre').value,
+            webmail: document.getElementById('webmail').value,
+            teslimEdenIsmi: document.getElementById('teslimEdenIsmi').value
+        };
+
+        const response = await fetch('/api/zimmet-formu-olustur', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(formData)
+        });
+
+        if (!response.ok) throw new Error('Zimmet formu oluşturulamadı');
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `zimmet-formu-${formData.adSoyad.replace(/\s+/g,'-')}.docx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+
+        document.getElementById('successMessage').style.display = 'block';
+        document.getElementById('errorMessage').style.display = 'none';
+    } catch(err) {
+        document.getElementById('errorMessage').textContent = "❌ "+err.message;
+        document.getElementById('errorMessage').style.display = 'block';
+        document.getElementById('successMessage').style.display = 'none';
+    } finally {
+        submitBtn.disabled = false;
+    }
+});
+
+// Sayfa yüklendiğinde ID varsa fetch et 
+const bilgisayarId = getQueryParam('id');
+console.log('🔍 URL\'den gelen ID:', bilgisayarId); 
+if (bilgisayarId) loadBilgisayarData(bilgisayarId);
+</script>
+
+</body>
+</html>

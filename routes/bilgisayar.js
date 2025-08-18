@@ -4,20 +4,29 @@ const Bilgisayar = require('../models/Bilgisayar');
 
 const ATIL_THRESHOLD = 10; // Atıl depodaki ürün sayısı eşik değeri
 
-// Yeni bilgisayar kaydı ekleme
-router.post('/bilgisayar/ekle', async (req, res) => {
+// ----------------- STATİK ROUTE'lar -----------------
+
+// Test route → Dummy bilgisayar ekleme
+router.get('/test-ekle', async (req, res) => {
   try {
-    const yeniBilgisayar = new Bilgisayar(req.body);
-    await yeniBilgisayar.save();
-    res.status(201).json({ mesaj: 'Bilgisayar başarıyla kaydedildi.' });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ mesaj: 'Kayıt sırasında hata oluştu.' });
+    const yeni = new Bilgisayar({
+      siraNo: 1,
+      adSoyad: 'Test Kullanıcı',
+      model: 'Test Model',
+      seriNo: '12345',
+      urunNo: '98765',
+      konum: 'aktif'
+    });
+    await yeni.save();
+    res.json({ mesaj: 'Dummy bilgisayar eklendi', id: yeni._id });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
   }
 });
 
 // Genel listeleme (sadece aktif ürünler)
-router.get('/bilgisayar/listele', async (req, res) => {
+router.get('/listele', async (req, res) => {
   const min = parseInt(req.query.minSiraNo) || 0;
   const max = parseInt(req.query.maxSiraNo) || Number.MAX_SAFE_INTEGER;
 
@@ -36,7 +45,7 @@ router.get('/bilgisayar/listele', async (req, res) => {
 });
 
 // Atıl depo ürünlerini listele
-router.get('/bilgisayar/atil-depo', async (req, res) => {
+router.get('/atil-depo', async (req, res) => {
   try {
     const atilListe = await Bilgisayar.find({ konum: 'atil-depo' }).sort({ siraNo: 1 });
     res.json(atilListe);
@@ -47,7 +56,7 @@ router.get('/bilgisayar/atil-depo', async (req, res) => {
 });
 
 // Elektronik atık ürünlerini listele
-router.get('/bilgisayar/elektronik-atik', async (req, res) => {
+router.get('/elektronik-atik', async (req, res) => {
   try {
     const eAtikListe = await Bilgisayar.find({ konum: 'elektronik-atik' }).sort({ siraNo: 1 });
     res.json(eAtikListe);
@@ -57,8 +66,22 @@ router.get('/bilgisayar/elektronik-atik', async (req, res) => {
   }
 });
 
+// ----------------- CRUD OPERASYONLARI -----------------
+
+// Yeni bilgisayar kaydı ekleme
+router.post('/ekle', async (req, res) => {
+  try {
+    const yeniBilgisayar = new Bilgisayar(req.body);
+    await yeniBilgisayar.save();
+    res.status(201).json({ mesaj: 'Bilgisayar başarıyla kaydedildi.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mesaj: 'Kayıt sırasında hata oluştu.' });
+  }
+});
+
 // Bilgisayar güncelleme
-router.put('/bilgisayar/guncelle/:id', async (req, res) => {
+router.put('/guncelle/:id', async (req, res) => {
   try {
     const id = req.params.id;
     const yeniVeri = req.body;
@@ -73,32 +96,24 @@ router.put('/bilgisayar/guncelle/:id', async (req, res) => {
   }
 });
 
-// Silme işlemi → aslında konumu 'atil-depo' yapıyoruz
-router.put('/bilgisayar/sil/:id', async (req, res) => {
+// Silme işlemi → konumu 'atil-depo' yapıyoruz
+router.put('/sil/:id', async (req, res) => {
   try {
     const id = req.params.id;
     const bilgisayar = await Bilgisayar.findById(id);
     if (!bilgisayar) return res.status(404).json({ message: 'Ürün bulunamadı' });
 
-    console.log('Önce durum:', bilgisayar.durum, 'Konum:', bilgisayar.konum);
-
-    // Konumu atıl depoya taşı ve durumu pasif yap
     bilgisayar.konum = 'atil-depo';
     bilgisayar.durum = 'pasif';
-
-    console.log('Sonra durum:', bilgisayar.durum, 'Konum:', bilgisayar.konum);
-
     await bilgisayar.save();
 
     // Atıl depo sayısını kontrol et
     const atilSayisi = await Bilgisayar.countDocuments({ konum: 'atil-depo' });
     if (atilSayisi >= ATIL_THRESHOLD) {
-      // Eşik aşıldıysa, atıl depodakileri elektronik atığa taşı
-      const updateResult = await Bilgisayar.updateMany(
+      await Bilgisayar.updateMany(
         { konum: 'atil-depo' },
         { konum: 'elektronik-atik', durum: 'pasif' }
       );
-      console.log(`Atıl depodaki ürünler elektronik atığa taşındı. Güncellenen sayısı: ${updateResult.modifiedCount}`);
     }
 
     res.json({ message: 'Ürün atıl depoya gönderildi.' });
@@ -109,7 +124,7 @@ router.put('/bilgisayar/sil/:id', async (req, res) => {
 });
 
 // Tek ürünü elektronik atığa gönder
-router.put('/bilgisayar/e-atik/:id', async (req, res) => {
+router.put('/e-atik/:id', async (req, res) => {
   try {
     const id = req.params.id;
     const bilgisayar = await Bilgisayar.findById(id);
@@ -125,5 +140,23 @@ router.put('/bilgisayar/e-atik/:id', async (req, res) => {
     res.status(500).json({ message: 'E-atığa gönderme hatası', error: err.message });
   }
 });
+
+// ----------------- PARAMETRELİ ROUTE -----------------
+
+// Tek bir bilgisayarı ID ile getirme
+router.get('/:id', async (req, res) => {
+  try {
+    const id = req.params.id;
+    const bilgisayar = await Bilgisayar.findById(id);
+    if (!bilgisayar) return res.status(404).json({ mesaj: 'Bilgisayar bulunamadı.' });
+    res.json(bilgisayar);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ mesaj: 'Bilgisayar getirme hatası', error: err.message });
+  }
+});
+
+
+
 
 module.exports = router;

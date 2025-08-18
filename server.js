@@ -4,8 +4,10 @@ const cors = require('cors');
 const path = require('path');
 const authRoutes = require('./routes/auth');
 const bcrypt = require('bcrypt');
-const bilgisayarRouter = require('./routes/bilgisayar');
+const laptopRouter = require('./routes/laptop');
 
+const bilgisayarRouter = require('./routes/bilgisayar');
+const zimmetRouter = require('./routes/zimmet');
 
 
 const app = express();
@@ -29,13 +31,15 @@ mongoose
 app.use('/api', authRoutes);
 
 
-
-
+// Laptop rotasını kullan
+app.use('/api/laptop', laptopRouter);
 
 // Bilgisayar rotasını kullan
-app.use('/api', bilgisayarRouter);
+app.use('/api/bilgisayar', bilgisayarRouter);
 
 
+// Zimmet rotalarını kullan
+app.use('/api', zimmetRouter);
 
 // Server başlat
 const PORT = 3039;
