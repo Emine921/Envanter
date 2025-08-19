@@ -182,6 +182,13 @@
     box-shadow: 0 0 15px rgba(255, 30, 30, 0.7);
     transform: scale(1.05);
   }
+  button.zimmetBtn {
+    background-color: #d00000;
+  }
+  button.zimmetBtn:hover {
+    background-color: #d00000;
+    box-shadow: 0 0 15px rgba(158, 25, 25, 0.7);
+  }
 
   /* Tablo stili */
   table {
@@ -204,7 +211,7 @@
   }
 
   /* Modal arkaplan */
-  #detayModal {
+  .modal-overlay {
     display: none;
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
@@ -218,7 +225,7 @@
   }
 
   /* Modal kutusu */
-  #detayModal .modal-content {
+  .modal-overlay .modal-content {
     background: linear-gradient(135deg, #fff, #ffe6e6);
     color: #2a2a2a;
     padding: 30px 35px 40px;
@@ -235,14 +242,36 @@
     border: 3px solid #d00000;
     transition: transform 0.25s ease;
   }
+  /* Zimmet formu modalı için özel stil */
+  #zimmetModal .modal-content {
+    border: 3px solid #d00000;
+    box-shadow: 0 12px 28px rgba(130, 44, 47, 0.45);
+  }
+  #zimmetModal h2 {
+    color: #d00000;
+    text-shadow: 0 1px 2px rgba(218, 30, 30, 0.45);
+  }
+  #zimmetModal .zimmetForm .form-group label {
+    color: #d00000;
+  }
+  #zimmetModal .zimmetForm input:focus {
+    border-color: #d00000;
+    box-shadow: 0 0 8px rgba(218, 30, 30, 0.45);
+  }
+  #zimmetModal .zimmetForm button.btn {
+    background: #d00000;
+  }
+  #zimmetModal .zimmetForm button.btn:hover {
+    background: #d00000;
+  }
 
   /* Modal açılırken hafif büyüme animasyonu */
-  #detayModal.show .modal-content {
+  .modal-overlay.show .modal-content {
     transform: scale(1);
   }
 
   /* Kapatma butonu */
-  #modalKapat {
+  .modal-kapat {
     position: absolute;
     top: 16px;
     right: 16px;
@@ -255,13 +284,13 @@
     transition: color 0.3s ease, transform 0.15s ease;
     user-select: none;
   }
-  #modalKapat:hover {
+  .modal-kapat:hover {
     color: #ff1e1e;
     transform: rotate(90deg);
   }
 
   /* Başlık */
-  #detayModal h2 {
+  .modal-content h2 {
     margin-top: 0;
     margin-bottom: 18px;
     font-weight: 800;
@@ -331,6 +360,14 @@
     font-size: 1em;
     line-height: 1;
   }
+
+  /* Zimmet Formu Stilleri */
+  #zimmetForm .form-group { margin-bottom: 15px; }
+  #zimmetForm .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+  #zimmetForm .form-group input { width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc; }
+  #zimmetForm .form-group input[readonly] { background-color: #f0f0f0; }
+  #zimmetForm .btn { padding: 10px 20px; color: white; border: none; border-radius: 5px; cursor: pointer; }
+  #zimmetForm .btn:disabled { background-color: #999; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -363,11 +400,45 @@
   <p>Burada genel istatistikler ve hızlı erişimler olacak.</p>
 </main>
 
-<div id="detayModal">
+<div id="detayModal" class="modal-overlay">
   <div class="modal-content">
-    <button id="modalKapat" title="Kapat">✖</button>
+    <button id="modalKapat" class="modal-kapat" title="Kapat">✖</button>
     <h2 id="modalTitle">Detaylar</h2>
     <div id="modalIcerik"></div>
+  </div>
+</div>
+
+<div id="zimmetModal" class="modal-overlay">
+  <div class="modal-content">
+    <button id="zimmetModalKapat" class="modal-kapat" title="Kapat">✖</button>
+    <h2 id="zimmetModalTitle">📋 Zimmet Formu Oluştur</h2>
+    <form id="zimmetForm">
+      <input type="hidden" id="urunId" name="urunId">
+      <input type="hidden" id="cihazTuru" name="cihazTuru">
+      
+      <div class="form-group">
+        <label for="adSoyad">Ad Soyad (DB)</label>
+        <input type="text" id="adSoyad" name="adSoyad" readonly>
+      </div>
+      
+      <div class="form-group">
+        <label for="model">Model (DB)</label>
+        <input type="text" id="model" name="model" readonly>
+      </div>
+
+      <div class="form-group">
+        <label for="seriNo">Seri No (DB)</label>
+        <input type="text" id="seriNo" name="seriNo" readonly>
+      </div>
+
+      <div class="form-group">
+        <label for="urunNo">Ürün No (DB)</label>
+        <input type="text" id="urunNo" name="urunNo" readonly>
+      </div>
+
+      <button type="submit" class="btn" id="submitZimmetBtn">📄 Zimmet Formu Oluştur</button>
+      <div id="zimmetMessage" style="margin-top:10px;"></div>
+    </form>
   </div>
 </div>
 
@@ -377,6 +448,11 @@
   const modalIcerik = document.getElementById('modalIcerik');
   const modalKapat = document.getElementById('modalKapat');
   const modalTitle = document.getElementById('modalTitle');
+
+  const zimmetModal = document.getElementById('zimmetModal');
+  const zimmetModalKapat = document.getElementById('zimmetModalKapat');
+  const zimmetForm = document.getElementById('zimmetForm');
+  const zimmetMessage = document.getElementById('zimmetMessage');
 
   const dashboardMenu = document.getElementById('dashboardMenu');
   const inventoryMenu = document.getElementById('inventoryMenu');
@@ -604,7 +680,7 @@
             ${!atilDepoModu && !eAtikModu ? `
               <button class="guncelleBtn" data-idx="${idx}" data-category="${lowercaseCihazTuru}">Güncelle</button>
               <button class="silBtn" data-id="${item._id}" data-category="${lowercaseCihazTuru}">Atıl Depoya Gönder</button>
-              <button class="zimmetBtn" data-idx="${idx}" data-category="${lowercaseCihazTuru}">Zimmet Formu Oluştur</button>
+              <button class="zimmetBtn" data-id="${item._id}" data-category="${lowercaseCihazTuru}">Zimmet Formu Oluştur</button>
             ` : ''}
           </td>
         </tr>
@@ -679,10 +755,21 @@
         }
       };
     });
+
+    // ZİMMET BUTONU İŞLEVİ
+    document.querySelectorAll('.zimmetBtn').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute('data-id');
+        const category = btn.getAttribute('data-category');
+        handleZimmetButtonClick(id, category);
+      };
+    });
   }
 
   modalKapat.onclick = () => detayModal.style.display = 'none';
   detayModal.onclick = (e) => { if (e.target === detayModal) detayModal.style.display = 'none'; };
+  zimmetModalKapat.onclick = () => zimmetModal.style.display = 'none';
+  zimmetModal.onclick = (e) => { if (e.target === zimmetModal) zimmetModal.style.display = 'none'; };
 
   const bilgisayarFormHTML = `
     <h2>Bilgisayar Envanter Ekle</h2>
@@ -854,12 +941,6 @@
       const formData = new FormData(form);
       const obj = {};
       formData.forEach((v, k) => obj[k] = v);
-      // Bu satırları kaldırdık çünkü HTML'de value değeri sabitlendi
-      // if (category === 'laptop') {
-      //   obj.cihazTuru = 'Laptop';
-      // } else {
-      //   obj.cihazTuru = 'Bilgisayar';
-      // }
       
       const url = id ? `/api/${category}/guncelle/${id}` : `/api/${category}/ekle`;
       const method = id ? 'PUT' : 'POST';
@@ -932,6 +1013,98 @@
 
     html += `</table>`;
     return html;
+  }
+
+  // Yeni Zimmet Fonksiyonları
+  async function handleZimmetButtonClick(id, category) {
+      try {
+        const url = `/api/${category}/${id}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Cihaz bilgileri çekilemedi.');
+        const cihaz = await res.json();
+        renderZimmetForm(cihaz, category);
+      } catch (err) {
+        alert('Cihaz bilgilerini yüklerken hata oluştu: ' + err.message);
+        console.error(err);
+      }
+  }
+
+  function renderZimmetForm(cihaz, category) {
+      const form = document.getElementById('zimmetForm');
+      form.reset(); // Formu temizle
+      zimmetMessage.textContent = ''; // Mesajı temizle
+
+      // Veritabanından gelen verileri forma yerleştir
+      document.getElementById('urunId').value = cihaz._id;
+      document.getElementById('cihazTuru').value = category;
+      document.getElementById('adSoyad').value = cihaz.adSoyad || '';
+      document.getElementById('model').value = cihaz.model || '';
+      document.getElementById('seriNo').value = cihaz.seriNo || '';
+      document.getElementById('urunNo').value = cihaz.urunNo || '';
+
+      // Modalı göster
+      zimmetModal.style.display = 'flex';
+      
+      // Form gönderimini dinle
+      attachZimmetFormSubmitListener(form);
+  }
+
+  function attachZimmetFormSubmitListener(form) {
+    const existingHandler = form.onsubmit;
+    if (existingHandler) form.onsubmit = null;
+
+    form.onsubmit = async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submitZimmetBtn');
+        submitBtn.disabled = true;
+        zimmetMessage.style.color = 'black';
+        zimmetMessage.textContent = 'Form oluşturuluyor...';
+
+        try {
+            // Sadece veritabanından gelen verileri okuyoruz
+            const formData = {
+                adSoyad: document.getElementById('adSoyad').value,
+                model: document.getElementById('model').value,
+                seriNo: document.getElementById('seriNo').value,
+                urunNo: document.getElementById('urunNo').value,
+            };
+
+            const response = await fetch('/api/zimmet-formu-olustur', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || 'Zimmet formu oluşturulamadı.');
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `zimmet-formu-${(formData.adSoyad || 'form').replace(/\s+/g, '-')}.docx`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            zimmetMessage.style.color = 'green';
+            zimmetMessage.textContent = '✅ Zimmet formu başarıyla oluşturuldu!';
+            
+            setTimeout(() => {
+              zimmetModal.style.display = 'none';
+            }, 1500);
+
+        } catch (err) {
+            zimmetMessage.style.color = 'red';
+            zimmetMessage.textContent = '❌ Hata: ' + err.message;
+            console.error(err);
+        } finally {
+            submitBtn.disabled = false;
+        }
+    };
   }
 
   document.querySelectorAll('li[data-action="listele"]').forEach(li => {
