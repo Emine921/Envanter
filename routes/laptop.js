@@ -141,6 +141,25 @@ router.put('/e-atik/:id', async (req, res) => {
   }
 });
 
+// PUT /api/laptop/geri-al/:id - Laptopu atıl depodan veya e-atıktan geri alma
+router.put('/geri-al/:id', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const updatedItem = await Laptop.findByIdAndUpdate(
+      id,
+      { konum: 'aktif', durum: 'aktif' },
+      { new: true }
+    );
+    if (!updatedItem) {
+      return res.status(404).json({ error: 'Laptop bulunamadı.' });
+    }
+    res.json({ message: 'Laptop başarıyla envantere geri alındı.', updatedItem });
+  } catch (err) {
+    console.error('Geri alma işlemi hatası:', err);
+    res.status(500).json({ error: 'Sunucu hatası: Laptop geri alınamadı.' });
+  }
+});
+
 // ----------------- PARAMETRELİ ROUTE -----------------
 
 // Tek bir laptopu ID ile getirme

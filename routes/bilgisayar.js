@@ -141,6 +141,27 @@ router.put('/e-atik/:id', async (req, res) => {
   }
 });
 
+
+// PUT /api/bilgisayar/geri-al/:id
+router.put('/geri-al/:id', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const updatedItem = await Bilgisayar.findByIdAndUpdate(
+      id,
+      { konum: 'aktif', durum: 'aktif' }, // DOĞRU KULLANIM BURADA
+      { new: true } // Güncellenmiş belgeyi geri döndür
+    );
+
+    if (!updatedItem) {
+      return res.status(404).json({ error: 'Bilgisayar bulunamadı.' });
+    }
+    res.json({ message: 'Bilgisayar başarıyla envantere geri alındı.', updatedItem });
+  } catch (err) {
+    console.error('Geri alma işlemi hatası:', err);
+    res.status(500).json({ error: 'Sunucu hatası: Bilgisayar geri alınamadı.' });
+  }
+});
+
 // ----------------- PARAMETRELİ ROUTE -----------------
 
 // Tek bir bilgisayarı ID ile getirme

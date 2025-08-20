@@ -635,57 +635,63 @@
     }
   }
 
-  function renderTablo(data, atilDepoModu = false, eAtikModu = false) {
-    if (!data || data.length === 0) {
-      document.getElementById('tableContainer').innerHTML = '<p>Kayıt bulunamadı.</p>';
-      return;
-    }
+  
+function renderTablo(data, atilDepoModu = false, eAtikModu = false) {
+  if (!data || data.length === 0) {
+    document.getElementById('tableContainer').innerHTML = '<p>Kayıt bulunamadı.</p>';
+    return;
+  }
 
-    let html = `
-      <table>
-        <thead>
-          <tr>
-            <th>SIRA NO</th>
-            ${atilDepoModu || eAtikModu ? '<th>CİHAZ TÜRÜ</th>' : ''}
-            <th>SERİ NO</th>
-            <th>DURUM</th>
-            <th>BÖLÜM</th>
-            <th>AD SOYAD</th>
-            <th>MARKA</th>
-            <th>MODEL</th>
-            <th>İŞLEM</th>
-          </tr>
-        </thead>
-        <tbody>
-    `;
-
-    data.forEach((item, idx) => {
-      // Burada cihaz türünü büyük harf ile başlatıyoruz
-      const cihazTuru = item.cihazTuru ? item.cihazTuru.charAt(0).toUpperCase() + item.cihazTuru.slice(1) : 'Bilinmiyor';
-      const lowercaseCihazTuru = cihazTuru.toLowerCase();
-      
-      html += `
+  let html = `
+    <table>
+      <thead>
         <tr>
-          <td>${item.siraNo ?? ''}</td>
-          ${atilDepoModu || eAtikModu ? `<td>${cihazTuru}</td>` : ''}
-          <td>${item.seriNo ?? ''}</td>
-          <td>${item.durum ?? ''}</td>
-          <td>${item.bolum ?? ''}</td>
-          <td>${item.adSoyad ?? ''}</td>
-          <td>${item.marka ?? ''}</td>
-          <td>${item.model ?? ''}</td>
-          <td>
-            <button class="detayBtn" data-idx="${idx}" data-category="${lowercaseCihazTuru}">Detayları Gör</button>
-            ${atilDepoModu ? `<button class="eAtikBtn" data-id="${item._id}" data-category="${lowercaseCihazTuru}">E-Atığa Gönder</button>` : ''}
-            ${!atilDepoModu && !eAtikModu ? `
-              <button class="guncelleBtn" data-idx="${idx}" data-category="${lowercaseCihazTuru}">Güncelle</button>
-              <button class="silBtn" data-id="${item._id}" data-category="${lowercaseCihazTuru}">Atıl Depoya Gönder</button>
-              <button class="zimmetBtn" data-id="${item._id}" data-category="${lowercaseCihazTuru}">Zimmet Formu Oluştur</button>
-            ` : ''}
-          </td>
+          <th>SIRA NO</th>
+          ${atilDepoModu || eAtikModu ? '<th>CİHAZ TÜRÜ</th>' : ''}
+          <th>SERİ NO</th>
+          <th>DURUM</th>
+          <th>BÖLÜM</th>
+          <th>AD SOYAD</th>
+          <th>MARKA</th>
+          <th>MODEL</th>
+          <th>İŞLEM</th>
         </tr>
-      `;
-    });
+      </thead>
+      <tbody>
+  `;
+
+  data.forEach((item, idx) => {
+    const cihazTuru = item.cihazTuru ? item.cihazTuru.charAt(0).toUpperCase() + item.cihazTuru.slice(1) : 'Bilinmiyor';
+    const lowercaseCihazTuru = cihazTuru.toLowerCase();
+    
+    html += `
+      <tr>
+        <td>${item.siraNo ?? ''}</td>
+        ${atilDepoModu || eAtikModu ? `<td>${cihazTuru}</td>` : ''}
+        <td>${item.seriNo ?? ''}</td>
+        <td>${item.durum ?? ''}</td>
+        <td>${item.bolum ?? ''}</td>
+        <td>${item.adSoyad ?? ''}</td>
+        <td>${item.marka ?? ''}</td>
+        <td>${item.model ?? ''}</td>
+        <td>
+          <button class="detayBtn" data-idx="${idx}" data-category="${lowercaseCihazTuru}">Detayları Gör</button>
+          ${atilDepoModu ? `
+            <button class="eAtikBtn" data-id="${item._id}" data-category="${lowercaseCihazTuru}">E-Atığa Gönder</button>
+            <button class="geriAlBtn" data-id="${item._id}" data-category="${lowercaseCihazTuru}" data-list-type="atilDepo">Geri Al</button>
+          ` : ''}
+          ${eAtikModu ? `
+            <button class="geriAlBtn" data-id="${item._id}" data-category="${lowercaseCihazTuru}" data-list-type="eAtik">Geri Al</button>
+          ` : ''}
+          ${!atilDepoModu && !eAtikModu ? `
+            <button class="guncelleBtn" data-idx="${idx}" data-category="${lowercaseCihazTuru}">Güncelle</button>
+            <button class="silBtn" data-id="${item._id}" data-category="${lowercaseCihazTuru}">Atıl Depoya Gönder</button>
+            <button class="zimmetBtn" data-id="${item._id}" data-category="${lowercaseCihazTuru}">Zimmet Formu Oluştur</button>
+          ` : ''}
+        </td>
+      </tr>
+    `;
+  });
 
     html += '</tbody></table>';
     document.getElementById('tableContainer').innerHTML = html;
@@ -755,6 +761,32 @@
         }
       };
     });
+
+    document.querySelectorAll('.geriAlBtn').forEach(btn => {
+  btn.onclick = () => {
+    const id = btn.getAttribute('data-id');
+    const category = btn.getAttribute('data-category');
+    const listType = btn.getAttribute('data-list-type'); // Yeni eklenen satır
+
+    if (confirm('Bu ürünü envantere geri almak istediğinize emin misiniz?')) {
+      fetch(`/api/${category}/geri-al/${id}`, { method: 'PUT' })
+        .then(res => res.json())
+        .then(res => {
+          alert(res.message || 'İşlem başarılı.');
+          // listType'a göre doğru fonksiyonu çağır
+          if (listType === 'atilDepo') {
+            listeleAtilDepo();
+          } else if (listType === 'eAtik') {
+            listeleEAtik();
+          }
+        })
+        .catch(err => {
+          alert('İşlem sırasında hata oluştu.');
+          console.error(err);
+        });
+    }
+  };
+});
 
     // ZİMMET BUTONU İŞLEVİ
     document.querySelectorAll('.zimmetBtn').forEach(btn => {
