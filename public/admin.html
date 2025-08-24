@@ -368,6 +368,57 @@
   #zimmetForm .form-group input[readonly] { background-color: #f0f0f0; }
   #zimmetForm .btn { padding: 10px 20px; color: white; border: none; border-radius: 5px; cursor: pointer; }
   #zimmetForm .btn:disabled { background-color: #999; cursor: not-allowed; }
+
+  /* =============================== */
+/* Dashboard Raporlar & Grafikler  */
+/* =============================== */
+
+#raporlar {
+  margin-top: 25px;
+}
+
+#raporlar h2 {
+  color: #ba1919;
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+  margin-top: 25px;
+  border-bottom: 2px solid #d00000;
+  display: inline-block;
+  padding-bottom: 4px;
+}
+
+.chart-container {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(218, 30, 30, 0.2);
+  margin-bottom: 30px;
+  padding: 20px;
+  position: relative;
+  width: 100%;
+}
+
+.chart-container canvas {
+  width: 100% !important;
+  height: 300px !important;
+  max-width: 100%;
+}
+
+.error-message {
+  color: #d00000;
+  background-color: #ffe6e6;
+  padding: 10px;
+  border-radius: 5px;
+  border: 1px solid #d00000;
+  margin: 10px 0;
+}
+
+.loading-message {
+  color: #666;
+  text-align: center;
+  padding: 20px;
+  font-style: italic;
+}
+
 </style>
 </head>
 <body>
@@ -398,6 +449,31 @@
 <main id="content">
   <h1>Dashboard</h1>
   <p>Burada genel istatistikler ve hızlı erişimler olacak.</p>
+
+  <!-- 📊 Raporlar Başlangıç -->
+  <section id="raporlar">
+    <h2>Kategori Bazlı Ürünler</h2>
+    <div class="chart-container">
+      <div id="categoryChartLoading" class="loading-message">Grafik yükleniyor...</div>
+      <div id="categoryChartError" class="error-message" style="display: none;"></div>
+      <canvas id="categoryChart" style="display: none;"></canvas>
+    </div>
+
+    <h2>Konum Bazlı Ürünler</h2>
+    <div class="chart-container">
+      <div id="locationChartLoading" class="loading-message">Grafik yükleniyor...</div>
+      <div id="locationChartError" class="error-message" style="display: none;"></div>
+      <canvas id="locationChart" style="display: none;"></canvas>
+    </div>
+
+    <h2>Son 7 Gün Kayıtları</h2>
+    <div class="chart-container">
+      <div id="weeklyChartLoading" class="loading-message">Grafik yükleniyor...</div>
+      <div id="weeklyChartError" class="error-message" style="display: none;"></div>
+      <canvas id="weeklyChart" style="display: none;"></canvas>
+    </div>
+  </section>
+  <!-- 📊 Raporlar Bitiş -->
 </main>
 
 <div id="detayModal" class="modal-overlay">
@@ -442,6 +518,9 @@
   </div>
 </div>
 
+<!-- Chart.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
 <script>
   const content = document.getElementById('content');
   const detayModal = document.getElementById('detayModal');
@@ -460,6 +539,7 @@
   const eAtikMenu = document.getElementById('eAtikMenu');
 
   let currentData = [];
+  let chartInstances = {}; // Chart instance'larını saklamak için
 
   function closeAllMenus() {
     document.querySelectorAll('nav ul li').forEach(li => li.classList.remove('active'));
@@ -486,8 +566,257 @@
   dashboardMenu.addEventListener('click', () => {
     closeAllMenus();
     dashboardMenu.classList.add('active');
-    content.innerHTML = `<h1>Dashboard</h1><p>Burada genel istatistikler ve hızlı erişimler olacak.</p>`;
+    showDashboard();
   });
+
+  function showDashboard() {
+    content.innerHTML = `
+      <h1>Dashboard</h1>
+      <p>Burada genel istatistikler ve hızlı erişimler olacak.</p>
+
+      <!-- 📊 Raporlar Başlangıç -->
+      <section id="raporlar">
+        <h2>Kategori Bazlı Ürünler</h2>
+        <div class="chart-container">
+          <div id="categoryChartLoading" class="loading-message">Grafik yükleniyor...</div>
+          <div id="categoryChartError" class="error-message" style="display: none;"></div>
+          <canvas id="categoryChart" style="display: none;"></canvas>
+        </div>
+
+        <h2>Konum Bazlı Ürünler</h2>
+        <div class="chart-container">
+          <div id="locationChartLoading" class="loading-message">Grafik yükleniyor...</div>
+          <div id="locationChartError" class="error-message" style="display: none;"></div>
+          <canvas id="locationChart" style="display: none;"></canvas>
+        </div>
+
+        <h2>Son 7 Gün Kayıtları</h2>
+        <div class="chart-container">
+          <div id="weeklyChartLoading" class="loading-message">Grafik yükleniyor...</div>
+          <div id="weeklyChartError" class="error-message" style="display: none;"></div>
+          <canvas id="weeklyChart" style="display: none;"></canvas>
+        </div>
+      </section>
+      <!-- 📊 Raporlar Bitiş -->
+    `;
+    
+    // Grafikleri yükle
+    setTimeout(() => {
+      loadAllCharts();
+    }, 100);
+  }
+
+  // Grafikleri yükleme fonksiyonları
+  function loadAllCharts() {
+    loadCategoryChart();
+    loadLocationChart();
+    loadWeeklyChart();
+  }
+
+  // ===============================
+  // 1️⃣ Kategori Bazlı Ürünler
+  // ===============================
+  async function loadCategoryChart() {
+    const loadingEl = document.getElementById("categoryChartLoading");
+    const errorEl = document.getElementById("categoryChartError");
+    const canvasEl = document.getElementById("categoryChart");
+    
+    try {
+      if (loadingEl) loadingEl.style.display = "block";
+      if (errorEl) errorEl.style.display = "none";
+      if (canvasEl) canvasEl.style.display = "none";
+
+      const res = await fetch("/api/reports/category");
+      
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      }
+      
+      const data = await res.json();
+      
+      if (!Array.isArray(data) || data.length === 0) {
+        throw new Error("Veri bulunamadı veya format hatalı");
+      }
+
+      if (loadingEl) loadingEl.style.display = "none";
+      if (canvasEl) canvasEl.style.display = "block";
+
+      // Önceki chart instance'ı varsa temizle
+      if (chartInstances.categoryChart) {
+        chartInstances.categoryChart.destroy();
+      }
+
+      const ctx = canvasEl.getContext("2d");
+      chartInstances.categoryChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: data.map(item => item.kategori || 'Bilinmiyor'),
+          datasets: [{
+            label: "Ürün Sayısı",
+            data: data.map(item => item.count || 0),
+            backgroundColor: ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2"],
+            borderColor: ["#2e59a7", "#d26e0b", "#c13739", "#56a7a2"],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: true }
+          },
+          scales: {
+            y: { 
+              beginAtZero: true,
+              ticks: {
+                precision: 0
+              }
+            }
+          }
+        }
+      });
+    } catch (err) {
+      console.error("Kategori grafiği yüklenirken hata:", err);
+      if (loadingEl) loadingEl.style.display = "none";
+      if (errorEl) {
+        errorEl.textContent = `Kategori grafiği yüklenemedi: ${err.message}`;
+        errorEl.style.display = "block";
+      }
+    }
+  }
+
+  // ===============================
+  // 2️⃣ Konum Bazlı Ürünler
+  // ===============================
+  async function loadLocationChart() {
+    const loadingEl = document.getElementById("locationChartLoading");
+    const errorEl = document.getElementById("locationChartError");
+    const canvasEl = document.getElementById("locationChart");
+    
+    try {
+      if (loadingEl) loadingEl.style.display = "block";
+      if (errorEl) errorEl.style.display = "none";
+      if (canvasEl) canvasEl.style.display = "none";
+
+      const res = await fetch("/api/reports/location");
+      
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      }
+      
+      const data = await res.json();
+      
+      if (!Array.isArray(data) || data.length === 0) {
+        throw new Error("Veri bulunamadı veya format hatalı");
+      }
+
+      if (loadingEl) loadingEl.style.display = "none";
+      if (canvasEl) canvasEl.style.display = "block";
+
+      // Önceki chart instance'ı varsa temizle
+      if (chartInstances.locationChart) {
+        chartInstances.locationChart.destroy();
+      }
+
+      const ctx = canvasEl.getContext("2d");
+      chartInstances.locationChart = new Chart(ctx, {
+        type: "pie",
+        data: {
+          labels: data.map(item => item.konum || 'Bilinmiyor'),
+          datasets: [{
+            label: "Ürün Sayısı",
+            data: data.map(item => item.count || 0),
+            backgroundColor: ["#d00000", "#ff7f50", "#ffa500", "#f28e2b", "#4e79a7"]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top' }
+          }
+        }
+      });
+    } catch (err) {
+      console.error("Konum grafiği yüklenirken hata:", err);
+      if (loadingEl) loadingEl.style.display = "none";
+      if (errorEl) {
+        errorEl.textContent = `Konum grafiği yüklenemedi: ${err.message}`;
+        errorEl.style.display = "block";
+      }
+    }
+  }
+
+  // ===============================
+  // 3️⃣ Son 7 Gün Kayıtları
+  // ===============================
+  async function loadWeeklyChart() {
+    const loadingEl = document.getElementById("weeklyChartLoading");
+    const errorEl = document.getElementById("weeklyChartError");
+    const canvasEl = document.getElementById("weeklyChart");
+    
+    try {
+      if (loadingEl) loadingEl.style.display = "block";
+      if (errorEl) errorEl.style.display = "none";
+      if (canvasEl) canvasEl.style.display = "none";
+
+      const res = await fetch("/api/reports/weekly");
+      
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      }
+      
+      const data = await res.json();
+      
+      if (!Array.isArray(data) || data.length === 0) {
+        throw new Error("Veri bulunamadı veya format hatalı");
+      }
+
+      if (loadingEl) loadingEl.style.display = "none";
+      if (canvasEl) canvasEl.style.display = "block";
+
+      // Önceki chart instance'ı varsa temizle
+      if (chartInstances.weeklyChart) {
+        chartInstances.weeklyChart.destroy();
+      }
+
+      const ctx = canvasEl.getContext("2d");
+      chartInstances.weeklyChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: data.map(item => item.tarih || 'Bilinmiyor'),
+          datasets: [{
+            label: "Yeni Ürün Sayısı",
+            data: data.map(item => item.count || 0),
+            backgroundColor: "rgba(218,30,30,0.2)",
+            borderColor: "#d00000",
+            borderWidth: 2,
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { 
+              beginAtZero: true,
+              ticks: {
+                precision: 0
+              }
+            }
+          }
+        }
+      });
+    } catch (err) {
+      console.error("Haftalık grafiği yüklenirken hata:", err);
+      if (loadingEl) loadingEl.style.display = "none";
+      if (errorEl) {
+        errorEl.textContent = `Haftalık grafiği yüklenemedi: ${err.message}`;
+        errorEl.style.display = "block";
+      }
+    }
+  }
 
   function listeleEnvanter(category) {
     closeAllMenus();
@@ -1150,6 +1479,8 @@ function renderTablo(data, atilDepoModu = false, eAtikModu = false) {
   eAtikMenu.addEventListener('click', listeleEAtik);
 
   dashboardMenu.click();
+
 </script>
+
 </body>
 </html>

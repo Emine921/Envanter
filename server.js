@@ -8,6 +8,7 @@ const laptopRouter = require('./routes/laptop');
 
 const bilgisayarRouter = require('./routes/bilgisayar');
 const zimmetRouter = require('./routes/zimmet');
+const reportsRouter = require('./routes/reports');
 
 
 const app = express();
@@ -40,6 +41,11 @@ app.use('/api/bilgisayar', bilgisayarRouter);
 
 // Zimmet rotalarını kullan
 app.use('/api', zimmetRouter);
+
+
+// Rapor rotalarını kullan
+app.use('/api/reports', reportsRouter);
+
 
 // Server başlat
 const PORT = 3039;
