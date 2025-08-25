@@ -318,48 +318,60 @@
     user-select: text;
   }
 
-  /* Filtre input */
-  #filterContainer {
-    margin-bottom: 15px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-  }
-  #filterSiraNo, #filterSiraNoEAtik {
-    width: 200px;
-    padding: 6px 10px;
-    font-size: 14px;
-    margin-bottom: 10px;
-    box-sizing: border-box;
-  }
+ /* Filtre input */
+#filterContainer {
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between; /* filtreler solda, buton sağda */
+  align-items: flex-end;
+  gap: 10px; /* filtreler arası mesafe */
+  flex-wrap: wrap; /* küçük ekranlarda alt satıra geçebilir */
+}
 
-  #yeniKayitBtn {
-    font-size: 14px;
-    padding: 12px 18px;
-    background-color: #d00000;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
-  }
+#filterInputs {
+  display: flex;
+  gap: 10px; /* filtreler arası mesafe */
+}
 
-  #yeniKayitBtn:hover {
-    background: #ff1e1e;
-    box-shadow: 0 0 15px rgba(255, 30, 30, 0.7);
-    transform: scale(1.05);
-  }
+#filterInputs > div {
+  display: flex;
+  flex-direction: column; /* label üstte, input altta */
+}
 
-  #yeniKayitBtn span {
-    font-weight: 700;
-    font-size: 1em;
-    line-height: 1;
-  }
+#filterSeriNo, #filterAdSoyad {
+  width: 150px;
+  padding: 6px 10px;
+  font-size: 14px;
+  box-sizing: border-box;
+  margin-bottom: 0;
+}
+
+#yeniKayitBtn {
+  font-size: 14px;
+  padding: 12px 18px;
+  background-color: #d00000;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+}
+
+#yeniKayitBtn:hover {
+  background: #ff1e1e;
+  box-shadow: 0 0 15px rgba(255, 30, 30, 0.7);
+  transform: scale(1.05);
+}
+
+#yeniKayitBtn span {
+  font-weight: 700;
+  font-size: 1em;
+  line-height: 1;
+}
 
   /* Zimmet Formu Stilleri */
   #zimmetForm .form-group { margin-bottom: 15px; }
@@ -944,151 +956,189 @@ async function loadAgeingTable() {
   }
 }
 
-  function listeleEnvanter(category) {
-    closeAllMenus();
-    inventoryMenu.classList.add('active');
-    document.querySelector(`li[data-category="${category}"]`).classList.add('active');
-    document.querySelector(`li[data-category="${category}"] .subsubmenu`).style.display = 'block';
-    document.querySelector(`li[data-category="${category}"] li[data-action="listele"]`).classList.add('active');
+function listeleEnvanter(category) {
+  closeAllMenus();
+  inventoryMenu.classList.add('active');
+  document.querySelector(`li[data-category="${category}"]`).classList.add('active');
+  document.querySelector(`li[data-category="${category}"] .subsubmenu`).style.display = 'block';
+  document.querySelector(`li[data-category="${category}"] li[data-action="listele"]`).classList.add('active');
 
-    const title = category === 'bilgisayar' ? 'Bilgisayar Envanterleri' : 'Laptop Envanterleri';
-    content.innerHTML = `
-      <h2>${title}</h2>
-      <div id="filterContainer">
-        <div>
-          <label for="filterSiraNo">Sıra No Ara:</label>
-          <input type="text" id="filterSiraNo" placeholder="Sıra No Giriniz...">
-        </div>
-        <button id="yeniKayitBtn" title="Yeni Kayıt Ekle">
-          <span style="font-weight:bold; font-size: 1.3em; margin-right: 6px;">+</span> Yeni Kayıt Ekle
-        </button>
-      </div>
-      <div id="tableContainer"><p>Yükleniyor...</p></div>
-    `;
+  const title = category === 'bilgisayar' ? 'Bilgisayar Envanterleri' : 'Laptop Envanterleri';
+  content.innerHTML = `
+    <h2>${title}</h2>
+    <div id="filterContainer">
+  <div id="filterInputs">
+    <div class="filterItem">
+      <label for="filterSeriNo">Seri No Ara:</label>
+      <input type="text" id="filterSeriNo" placeholder="Seri No Giriniz...">
+    </div>
+    <div class="filterItem">
+      <label for="filterAdSoyad">Ad Soyad Ara:</label>
+      <input type="text" id="filterAdSoyad" placeholder="Ad Soyad Giriniz...">
+    </div>
+  </div>
+  <div id="filterButton">
+    <button id="yeniKayitBtn" title="Yeni Kayıt Ekle">
+      <span>+</span> Yeni Kayıt Ekle
+    </button>
+  </div>
+</div>
+<div id="tableContainer"><p>Yükleniyor...</p></div>
 
-    document.getElementById('yeniKayitBtn').addEventListener('click', () => {
-      const formHTML = category === 'bilgisayar' ? bilgisayarFormHTML : laptopFormHTML;
-      content.innerHTML = formHTML;
-      attachFormSubmitListener(category);
+  `;
+
+  document.getElementById('yeniKayitBtn').addEventListener('click', () => {
+    const formHTML = category === 'bilgisayar' ? bilgisayarFormHTML : laptopFormHTML;
+    content.innerHTML = formHTML;
+    attachFormSubmitListener(category);
+  });
+
+  fetch(`/api/${category}/listele`)
+    .then(response => {
+      if (!response.ok) throw new Error('Network response was not ok');
+      return response.json();
+    })
+    .then(data => {
+      if (!Array.isArray(data)) throw new Error('Invalid data format');
+      const filteredData = data.filter(item => item.durum === 'aktif' && item.konum === 'aktif');
+      currentData = filteredData;
+      renderTablo(filteredData, false, false);
+
+      // filtreleme eventleri
+      document.getElementById('filterSeriNo').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        const filtrelenen = currentData.filter(item => item.seriNo && item.seriNo.startsWith(val));
+        renderTablo(filtrelenen, false, false);
+      });
+
+      document.getElementById('filterAdSoyad').addEventListener('input', (e) => {
+        const val = e.target.value.trim().toLowerCase();
+        const filtrelenen = currentData.filter(item => item.adSoyad && item.adSoyad.toLowerCase().startsWith(val));
+        renderTablo(filtrelenen, false, false);
+      });
+    })
+    .catch(err => {
+      document.getElementById('tableContainer').innerHTML =
+        '<p style="color:red;">Listeleme sırasında hata oluştu. Lütfen sunucu durumunu kontrol edin.</p>';
+      console.error('Listeleme hatası:', err);
+    });
+}
+
+async function listeleAtilDepo() {
+  closeAllMenus();
+  atilDepoMenu.classList.add('active');
+  content.innerHTML = `
+    <h2>Atıl Depodaki Ürünler</h2>
+<div id="filterContainer">
+  <div id="filterInputs">
+    <div class="filterItem">
+      <label for="filterSeriNo">Seri No Ara:</label>
+      <input type="text" id="filterSeriNo" placeholder="Seri No Giriniz...">
+    </div>
+    <div class="filterItem">
+      <label for="filterAdSoyad">Ad Soyad Ara:</label>
+      <input type="text" id="filterAdSoyad" placeholder="Ad Soyad Giriniz...">
+    </div>
+  </div>
+</div>
+<div id="tableContainer"><p>Yükleniyor...</p></div>
+
+  `;
+
+  try {
+    const [bilgisayarRes, laptopRes] = await Promise.all([
+      fetch('/api/bilgisayar/atil-depo'),
+      fetch('/api/laptop/atil-depo')
+    ]);
+    if (!bilgisayarRes.ok || !laptopRes.ok) throw new Error('Veri çekme hatası');
+
+    const combinedData = [...await bilgisayarRes.json(), ...await laptopRes.json()];
+    if (!Array.isArray(combinedData) || combinedData.length === 0) {
+      document.getElementById('tableContainer').innerHTML = '<p>Atıl depoda ürün bulunamadı.</p>';
+      return;
+    }
+
+    currentData = combinedData;
+    renderTablo(combinedData, true, false);
+
+    // filtreleme
+    document.getElementById('filterSeriNo').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      const filtrelenen = currentData.filter(item => item.seriNo && item.seriNo.startsWith(val));
+      renderTablo(filtrelenen, true, false);
     });
 
-    fetch(`/api/${category}/listele`)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
-        return response.json();
-      })
-      .then(data => {
-        if (!Array.isArray(data)) {
-          throw new Error('Invalid data format');
-        }
-        const filteredData = data.filter(item => item.durum === 'aktif' && item.konum === 'aktif');
-        currentData = filteredData;
-        renderTablo(filteredData, false, false);
+    document.getElementById('filterAdSoyad').addEventListener('input', (e) => {
+      const val = e.target.value.trim().toLowerCase();
+      const filtrelenen = currentData.filter(item => item.adSoyad && item.adSoyad.toLowerCase().startsWith(val));
+      renderTablo(filtrelenen, true, false);
+    });
 
-        document.getElementById('filterSiraNo').addEventListener('input', (e) => {
-          const val = e.target.value.trim();
-          const filtrelenen = currentData.filter(item => item.siraNo.toString().startsWith(val));
-          renderTablo(filtrelenen, false, false);
-        });
-      })
-      .catch(err => {
-        document.getElementById('tableContainer').innerHTML = '<p style="color:red;">Listeleme sırasında hata oluştu. Lütfen sunucu durumunu kontrol edin.</p>';
-        console.error('Listeleme hatası:', err);
-      });
+  } catch (err) {
+    document.getElementById('tableContainer').innerHTML =
+      '<p style="color:red;">Atıl depo listeleme hatası. Lütfen sunucu durumunu kontrol edin.</p>';
+    console.error('Atıl depo hatası:', err);
   }
+}
 
-  async function listeleAtilDepo() {
-    closeAllMenus();
-    atilDepoMenu.classList.add('active');
-    content.innerHTML = `
-      <h2>Atıl Depodaki Ürünler</h2>
-      <input type="text" id="filterSiraNo" placeholder="Sıra No Giriniz...">
-      <div id="tableContainer"><p>Yükleniyor...</p></div>
-    `;
+async function listeleEAtik() {
+  closeAllMenus();
+  eAtikMenu.classList.add('active');
+  content.innerHTML = `
+   <h2>Elektronik Atık Ürünler</h2>
+<div id="filterContainer">
+  <div id="filterInputs">
+    <div class="filterItem">
+      <label for="filterSeriNo">Seri No Ara:</label>
+      <input type="text" id="filterSeriNo" placeholder="Seri No Giriniz...">
+    </div>
+    <div class="filterItem">
+      <label for="filterAdSoyad">Ad Soyad Ara:</label>
+      <input type="text" id="filterAdSoyad" placeholder="Ad Soyad Giriniz...">
+    </div>
+  </div>
+</div>
+<div id="tableContainer"><p>Yükleniyor...</p></div>
 
-    try {
-      const [bilgisayarRes, laptopRes] = await Promise.all([
-        fetch('/api/bilgisayar/atil-depo'),
-        fetch('/api/laptop/atil-depo')
-      ]);
+  `;
 
-      if (!bilgisayarRes.ok || !laptopRes.ok) {
-        throw new Error('Veri çekme hatası');
-      }
+  try {
+    const [bilgisayarRes, laptopRes] = await Promise.all([
+      fetch('/api/bilgisayar/elektronik-atik'),
+      fetch('/api/laptop/elektronik-atik')
+    ]);
+    if (!bilgisayarRes.ok || !laptopRes.ok) throw new Error('Veri çekme hatası');
 
-      const bilgisayarData = await bilgisayarRes.json();
-      const laptopData = await laptopRes.json();
-      const combinedData = [...bilgisayarData, ...laptopData];
-
-      if (!Array.isArray(combinedData) || combinedData.length === 0) {
-        document.getElementById('tableContainer').innerHTML = '<p>Atıl depoda ürün bulunamadı.</p>';
-        return;
-      }
-
-      currentData = combinedData;
-      renderTablo(combinedData, true, false);
-
-      document.getElementById('filterSiraNo').addEventListener('input', e => {
-        const val = e.target.value.trim();
-        const filtrelenen = currentData.filter(item => item.siraNo.toString().startsWith(val));
-        renderTablo(filtrelenen, true, false);
-      });
-
-    } catch (err) {
-      document.getElementById('tableContainer').innerHTML = '<p style="color:red;">Atıl depo listeleme hatası. Lütfen sunucu durumunu kontrol edin.</p>';
-      console.error('Atıl depo hatası:', err);
+    const combinedData = [...await bilgisayarRes.json(), ...await laptopRes.json()];
+    if (!Array.isArray(combinedData) || combinedData.length === 0) {
+      document.getElementById('tableContainer').innerHTML = '<p>Elektronik atıkta ürün bulunamadı.</p>';
+      return;
     }
+
+    currentData = combinedData;
+    renderTablo(combinedData, false, true);
+
+    // filtreleme
+    document.getElementById('filterSeriNo').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      const filtrelenen = currentData.filter(item => item.seriNo && item.seriNo.startsWith(val));
+      renderTablo(filtrelenen, false, true);
+    });
+
+    document.getElementById('filterAdSoyad').addEventListener('input', (e) => {
+      const val = e.target.value.trim().toLowerCase();
+      const filtrelenen = currentData.filter(item => item.adSoyad && item.adSoyad.toLowerCase().startsWith(val));
+      renderTablo(filtrelenen, false, true);
+    });
+
+  } catch (err) {
+    document.getElementById('tableContainer').innerHTML =
+      '<p style="color:red;">Elektronik atık listeleme hatası. Lütfen sunucu durumunu kontrol edin.</p>';
+    console.error('E-atık hatası:', err);
   }
+}
 
-  async function listeleEAtik() {
-    closeAllMenus();
-    eAtikMenu.classList.add('active');
-    content.innerHTML = `
-      <h2>Elektronik Atık Ürünler</h2>
-      <div id="filterContainer">
-        <div>
-          <label for="filterSiraNo">Sıra No Ara:</label>
-          <input type="text" id="filterSiraNo" placeholder="Sıra No Giriniz...">
-        </div>
-      </div>
-      <div id="tableContainer"><p>Yükleniyor...</p></div>
-    `;
 
-    try {
-      const [bilgisayarRes, laptopRes] = await Promise.all([
-        fetch('/api/bilgisayar/elektronik-atik'),
-        fetch('/api/laptop/elektronik-atik')
-      ]);
-
-      if (!bilgisayarRes.ok || !laptopRes.ok) {
-        throw new Error('Veri çekme hatası');
-      }
-
-      const bilgisayarData = await bilgisayarRes.json();
-      const laptopData = await laptopRes.json();
-      const combinedData = [...bilgisayarData, ...laptopData];
-
-      if (!Array.isArray(combinedData) || combinedData.length === 0) {
-        document.getElementById('tableContainer').innerHTML = '<p>Elektronik atıkta ürün bulunamadı.</p>';
-        return;
-      }
-
-      currentData = combinedData;
-      renderTablo(combinedData, false, true);
-
-      document.getElementById('filterSiraNo').addEventListener('input', e => {
-        const val = e.target.value.trim();
-        const filtrelenen = currentData.filter(item => item.siraNo.toString().startsWith(val));
-        renderTablo(filtrelenen, false, true);
-      });
-
-    } catch (err) {
-      document.getElementById('tableContainer').innerHTML = '<p style="color:red;">Elektronik atık listeleme hatası. Lütfen sunucu durumunu kontrol edin.</p>';
-      console.error('E-atık hatası:', err);
-    }
-  }
 
   
 function renderTablo(data, atilDepoModu = false, eAtikModu = false) {
