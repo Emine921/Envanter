@@ -369,54 +369,129 @@
   #zimmetForm .btn { padding: 10px 20px; color: white; border: none; border-radius: 5px; cursor: pointer; }
   #zimmetForm .btn:disabled { background-color: #999; cursor: not-allowed; }
 
-  /* =============================== */
+ /* =============================== */
 /* Dashboard Raporlar & Grafikler  */
 /* =============================== */
 
 #raporlar {
   margin-top: 25px;
+  font-family: 'Montserrat', sans-serif;
 }
 
+/* Başlıklar */
 #raporlar h2 {
-  color: #ba1919;
-  font-size: 1.3rem;
-  margin-bottom: 12px;
+  color: #b21f1f;
+  font-size: 1.4rem;
+  margin-bottom: 15px;
   margin-top: 25px;
-  border-bottom: 2px solid #d00000;
+  border-bottom: 3px solid #e94e4e;
   display: inline-block;
-  padding-bottom: 4px;
+  padding-bottom: 6px;
+  text-shadow: 0 1px 2px rgba(233, 78, 78, 0.3);
 }
 
+/* Grafik ve tablo konteyneri */
 .chart-container {
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 18px rgba(218, 30, 30, 0.2);
-  margin-bottom: 30px;
-  padding: 20px;
+  background: linear-gradient(145deg, #ffffff, #ffeaea);
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(218, 30, 30, 0.25);
+  margin-bottom: 35px;
+  padding: 25px 20px;
   position: relative;
   width: 100%;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.chart-container:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(218, 30, 30, 0.35);
 }
 
+/* Canvas stilleri */
 .chart-container canvas {
   width: 100% !important;
-  height: 300px !important;
+  height: 320px !important;
   max-width: 100%;
+  border-radius: 12px;
 }
 
-.error-message {
-  color: #d00000;
-  background-color: #ffe6e6;
-  padding: 10px;
-  border-radius: 5px;
-  border: 1px solid #d00000;
-  margin: 10px 0;
-}
-
+/* Loading ve error mesajları */
 .loading-message {
-  color: #666;
+  color: #555;
   text-align: center;
   padding: 20px;
   font-style: italic;
+}
+.error-message {
+  color: #b20000;
+  background-color: #ffe6e6;
+  padding: 12px 10px;
+  border-radius: 8px;
+  border: 1px solid #d00000;
+  margin: 12px 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* =============================== */
+/* Yaşlandırma Tablosu - Soft Turuncu Tonlar */
+/* =============================== */
+
+#ageingTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  box-shadow: 0 4px 15px rgba(218, 120, 30, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#ageingTable th, #ageingTable td {
+  border: 1px solid #f0e0d0;
+  padding: 12px 10px;
+  text-align: center;
+  transition: background 0.3s ease;
+}
+
+#ageingTable th {
+  background: linear-gradient(90deg, #f7d2a3, #f7b884); /* soft turuncu gradyan */
+  color: #3a1a00;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+
+#ageingTable tr:nth-child(even) {
+  background-color: #fff5eb; /* çok açık turuncu */
+}
+
+#ageingTable tr:nth-child(odd) {
+  background-color: #fff0de; /* hafif turuncu ton */
+}
+
+#ageingTable tr:hover {
+  background-color: #ffe6c9; /* hover için soft turuncu */
+  transform: scale(1.01);
+}
+
+/* Toplam satırı */
+#ageingTable tr:last-child {
+  font-weight: 700;
+  background: linear-gradient(90deg, #f7b884, #f7d2a3);
+  color: #3a1a00;
+}
+
+/* Responsive ufak ekranlar için */
+@media screen and (max-width: 768px) {
+  .chart-container canvas {
+    height: 250px !important;
+  }
+
+  #ageingTable th, #ageingTable td {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
 }
 
 </style>
@@ -448,7 +523,7 @@
 
 <main id="content">
   <h1>Dashboard</h1>
-  <p>Burada genel istatistikler ve hızlı erişimler olacak.</p>
+  <p></p>
 
   <!-- 📊 Raporlar Başlangıç -->
   <section id="raporlar">
@@ -472,6 +547,21 @@
       <div id="weeklyChartError" class="error-message" style="display: none;"></div>
       <canvas id="weeklyChart" style="display: none;"></canvas>
     </div>
+
+    <h2>Ürün Yaşlandırma Raporu</h2>
+  <div class="chart-container">
+    <div id="ageingTableLoading" class="loading-message">Tablo yükleniyor...</div>
+    <div id="ageingTableError" class="error-message" style="display: none;"></div>
+    <table id="ageingTable" style="display: none; width:100%; border-collapse: collapse;" border="1">
+      <thead>
+        <tr>
+          <th>Yaş Aralığı</th>
+          <th>Ürün Sayısı</th>
+        </tr>
+      </thead>
+      <tbody id="ageingTableBody"></tbody>
+    </table>
+  </div>
   </section>
   <!-- 📊 Raporlar Bitiş -->
 </main>
@@ -570,253 +660,289 @@
   });
 
   function showDashboard() {
-    content.innerHTML = `
-      <h1>Dashboard</h1>
-      <p>Burada genel istatistikler ve hızlı erişimler olacak.</p>
+  content.innerHTML = `
+    <h1>Dashboard</h1>
+    <p>Burada genel istatistikler ve hızlı erişimler olacak.</p>
 
-      <!-- 📊 Raporlar Başlangıç -->
-      <section id="raporlar">
-        <h2>Kategori Bazlı Ürünler</h2>
-        <div class="chart-container">
-          <div id="categoryChartLoading" class="loading-message">Grafik yükleniyor...</div>
-          <div id="categoryChartError" class="error-message" style="display: none;"></div>
-          <canvas id="categoryChart" style="display: none;"></canvas>
-        </div>
+    <!-- 📊 Raporlar Başlangıç -->
+    <section id="raporlar">
+      <h2>Kategori Bazlı Ürünler</h2>
+      <div class="chart-container">
+        <div id="categoryChartLoading" class="loading-message">Grafik yükleniyor...</div>
+        <div id="categoryChartError" class="error-message" style="display: none;"></div>
+        <canvas id="categoryChart" style="display: none;"></canvas>
+      </div>
 
-        <h2>Konum Bazlı Ürünler</h2>
-        <div class="chart-container">
-          <div id="locationChartLoading" class="loading-message">Grafik yükleniyor...</div>
-          <div id="locationChartError" class="error-message" style="display: none;"></div>
-          <canvas id="locationChart" style="display: none;"></canvas>
-        </div>
+      <h2>Konum Bazlı Ürünler</h2>
+      <div class="chart-container">
+        <div id="locationChartLoading" class="loading-message">Grafik yükleniyor...</div>
+        <div id="locationChartError" class="error-message" style="display: none;"></div>
+        <canvas id="locationChart" style="display: none;"></canvas>
+      </div>
 
-        <h2>Son 7 Gün Kayıtları</h2>
-        <div class="chart-container">
-          <div id="weeklyChartLoading" class="loading-message">Grafik yükleniyor...</div>
-          <div id="weeklyChartError" class="error-message" style="display: none;"></div>
-          <canvas id="weeklyChart" style="display: none;"></canvas>
-        </div>
-      </section>
-      <!-- 📊 Raporlar Bitiş -->
-    `;
-    
-    // Grafikleri yükle
-    setTimeout(() => {
-      loadAllCharts();
-    }, 100);
-  }
+      <h2>Son 7 Gün Kayıtları</h2>
+      <div class="chart-container">
+        <div id="weeklyChartLoading" class="loading-message">Grafik yükleniyor...</div>
+        <div id="weeklyChartError" class="error-message" style="display: none;"></div>
+        <canvas id="weeklyChart" style="display: none;"></canvas>
+      </div>
 
-  // Grafikleri yükleme fonksiyonları
-  function loadAllCharts() {
-    loadCategoryChart();
-    loadLocationChart();
-    loadWeeklyChart();
-  }
+      <!-- Ürün Yaşlandırma Tablosu -->
+      <h2>Ürün Yaşlandırma Raporu</h2>
+      <div class="chart-container">
+        <div id="ageingTableLoading" class="loading-message">Tablo yükleniyor...</div>
+        <div id="ageingTableError" class="error-message" style="display: none;"></div>
+        <table id="ageingTable" style="display: none; width:100%; border-collapse: collapse;" border="1">
+          <thead>
+            <tr>
+              <th>Yaş Aralığı</th>
+              <th>Ürün Sayısı</th>
+            </tr>
+          </thead>
+          <tbody id="ageingTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+    <!-- 📊 Raporlar Bitiş -->
+  `;
 
-  // ===============================
-  // 1️⃣ Kategori Bazlı Ürünler
-  // ===============================
-  async function loadCategoryChart() {
-    const loadingEl = document.getElementById("categoryChartLoading");
-    const errorEl = document.getElementById("categoryChartError");
-    const canvasEl = document.getElementById("categoryChart");
-    
-    try {
-      if (loadingEl) loadingEl.style.display = "block";
-      if (errorEl) errorEl.style.display = "none";
-      if (canvasEl) canvasEl.style.display = "none";
+  // Grafikleri ve tabloyu yükle
+  setTimeout(() => {
+    loadAllCharts();
+  }, 100);
+}
 
-      const res = await fetch("/api/reports/category");
-      
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+// Grafikleri ve tabloyu yükleme fonksiyonu
+function loadAllCharts() {
+  loadCategoryChart();
+  loadLocationChart();
+  loadWeeklyChart();
+  loadAgeingTable(); // Tabloyu da yükle
+}
+
+// ===============================
+// 1️⃣ Kategori Bazlı Ürünler (Pastel Renkli)
+// ===============================
+async function loadCategoryChart() {
+  const loadingEl = document.getElementById("categoryChartLoading");
+  const errorEl = document.getElementById("categoryChartError");
+  const canvasEl = document.getElementById("categoryChart");
+  
+  try {
+    if (loadingEl) loadingEl.style.display = "block";
+    if (errorEl) errorEl.style.display = "none";
+    if (canvasEl) canvasEl.style.display = "none";
+
+    const res = await fetch("/api/reports/category");
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) throw new Error("Veri bulunamadı veya format hatalı");
+
+    if (loadingEl) loadingEl.style.display = "none";
+    if (canvasEl) canvasEl.style.display = "block";
+
+    if (chartInstances.categoryChart) chartInstances.categoryChart.destroy();
+
+    const ctx = canvasEl.getContext("2d");
+    chartInstances.categoryChart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: data.map(item => item.kategori || 'Bilinmiyor'),
+        datasets: [{
+          label: "Ürün Sayısı",
+          data: data.map(item => item.count || 0),
+          backgroundColor: [
+          "#f7a399", // mercan
+            "#f7c399", // pastel turuncu
+            "#8ecae6", // açık mavi
+            "#b5e7a0"  // pastel yeşil
+
+
+           
+          ],
+          borderColor: [
+            "#e07a6b",
+            "#e0a566",
+            "#5aa0d3",
+            "#92c87c"
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: true } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
       }
-      
-      const data = await res.json();
-      
-      if (!Array.isArray(data) || data.length === 0) {
-        throw new Error("Veri bulunamadı veya format hatalı");
-      }
-
-      if (loadingEl) loadingEl.style.display = "none";
-      if (canvasEl) canvasEl.style.display = "block";
-
-      // Önceki chart instance'ı varsa temizle
-      if (chartInstances.categoryChart) {
-        chartInstances.categoryChart.destroy();
-      }
-
-      const ctx = canvasEl.getContext("2d");
-      chartInstances.categoryChart = new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels: data.map(item => item.kategori || 'Bilinmiyor'),
-          datasets: [{
-            label: "Ürün Sayısı",
-            data: data.map(item => item.count || 0),
-            backgroundColor: ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2"],
-            borderColor: ["#2e59a7", "#d26e0b", "#c13739", "#56a7a2"],
-            borderWidth: 1
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: true }
-          },
-          scales: {
-            y: { 
-              beginAtZero: true,
-              ticks: {
-                precision: 0
-              }
-            }
-          }
-        }
-      });
-    } catch (err) {
-      console.error("Kategori grafiği yüklenirken hata:", err);
-      if (loadingEl) loadingEl.style.display = "none";
-      if (errorEl) {
-        errorEl.textContent = `Kategori grafiği yüklenemedi: ${err.message}`;
-        errorEl.style.display = "block";
-      }
+    });
+  } catch (err) {
+    console.error("Kategori grafiği yüklenirken hata:", err);
+    if (loadingEl) loadingEl.style.display = "none";
+    if (errorEl) {
+      errorEl.textContent = `Kategori grafiği yüklenemedi: ${err.message}`;
+      errorEl.style.display = "block";
     }
   }
+}
 
-  // ===============================
-  // 2️⃣ Konum Bazlı Ürünler
-  // ===============================
-  async function loadLocationChart() {
-    const loadingEl = document.getElementById("locationChartLoading");
-    const errorEl = document.getElementById("locationChartError");
-    const canvasEl = document.getElementById("locationChart");
-    
-    try {
-      if (loadingEl) loadingEl.style.display = "block";
-      if (errorEl) errorEl.style.display = "none";
-      if (canvasEl) canvasEl.style.display = "none";
 
-      const res = await fetch("/api/reports/location");
-      
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-      }
-      
-      const data = await res.json();
-      
-      if (!Array.isArray(data) || data.length === 0) {
-        throw new Error("Veri bulunamadı veya format hatalı");
-      }
+// ===============================
+// 2️⃣ Konum Bazlı Ürünler
+// ===============================
+async function loadLocationChart() {
+  const loadingEl = document.getElementById("locationChartLoading");
+  const errorEl = document.getElementById("locationChartError");
+  const canvasEl = document.getElementById("locationChart");
+  
+  try {
+    if (loadingEl) loadingEl.style.display = "block";
+    if (errorEl) errorEl.style.display = "none";
+    if (canvasEl) canvasEl.style.display = "none";
 
-      if (loadingEl) loadingEl.style.display = "none";
-      if (canvasEl) canvasEl.style.display = "block";
+    const res = await fetch("/api/reports/location");
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
 
-      // Önceki chart instance'ı varsa temizle
-      if (chartInstances.locationChart) {
-        chartInstances.locationChart.destroy();
-      }
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) throw new Error("Veri bulunamadı veya format hatalı");
 
-      const ctx = canvasEl.getContext("2d");
-      chartInstances.locationChart = new Chart(ctx, {
-        type: "pie",
-        data: {
-          labels: data.map(item => item.konum || 'Bilinmiyor'),
-          datasets: [{
-            label: "Ürün Sayısı",
-            data: data.map(item => item.count || 0),
-            backgroundColor: ["#d00000", "#ff7f50", "#ffa500", "#f28e2b", "#4e79a7"]
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'top' }
-          }
-        }
-      });
-    } catch (err) {
-      console.error("Konum grafiği yüklenirken hata:", err);
-      if (loadingEl) loadingEl.style.display = "none";
-      if (errorEl) {
-        errorEl.textContent = `Konum grafiği yüklenemedi: ${err.message}`;
-        errorEl.style.display = "block";
-      }
-    }
+    if (loadingEl) loadingEl.style.display = "none";
+    if (canvasEl) canvasEl.style.display = "block";
+
+    if (chartInstances.locationChart) chartInstances.locationChart.destroy();
+
+    const ctx = canvasEl.getContext("2d");
+    chartInstances.locationChart = new Chart(ctx, {
+      type: "pie",
+      data: {
+        labels: data.map(item => item.konum || 'Bilinmiyor'),
+        datasets: [{
+          label: "Ürün Sayısı",
+          data: data.map(item => item.count || 0),
+          backgroundColor: ["#d00000", "#ff7f50", "#ffa500", "#f28e2b", "#4e79a7"]
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+    });
+  } catch (err) {
+    console.error("Konum grafiği yüklenirken hata:", err);
+    if (loadingEl) loadingEl.style.display = "none";
+    if (errorEl) { errorEl.textContent = `Konum grafiği yüklenemedi: ${err.message}`; errorEl.style.display = "block"; }
   }
+}
 
-  // ===============================
-  // 3️⃣ Son 7 Gün Kayıtları
-  // ===============================
-  async function loadWeeklyChart() {
-    const loadingEl = document.getElementById("weeklyChartLoading");
-    const errorEl = document.getElementById("weeklyChartError");
-    const canvasEl = document.getElementById("weeklyChart");
-    
-    try {
-      if (loadingEl) loadingEl.style.display = "block";
-      if (errorEl) errorEl.style.display = "none";
-      if (canvasEl) canvasEl.style.display = "none";
+// ===============================
+// 3️⃣ Son 7 Gün Kayıtları
+// ===============================
+async function loadWeeklyChart() {
+  const loadingEl = document.getElementById("weeklyChartLoading");
+  const errorEl = document.getElementById("weeklyChartError");
+  const canvasEl = document.getElementById("weeklyChart");
+  
+  try {
+    if (loadingEl) loadingEl.style.display = "block";
+    if (errorEl) errorEl.style.display = "none";
+    if (canvasEl) canvasEl.style.display = "none";
 
-      const res = await fetch("/api/reports/weekly");
-      
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-      }
-      
-      const data = await res.json();
-      
-      if (!Array.isArray(data) || data.length === 0) {
-        throw new Error("Veri bulunamadı veya format hatalı");
-      }
+    const res = await fetch("/api/reports/weekly");
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
 
-      if (loadingEl) loadingEl.style.display = "none";
-      if (canvasEl) canvasEl.style.display = "block";
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) throw new Error("Veri bulunamadı veya format hatalı");
 
-      // Önceki chart instance'ı varsa temizle
-      if (chartInstances.weeklyChart) {
-        chartInstances.weeklyChart.destroy();
-      }
+    if (loadingEl) loadingEl.style.display = "none";
+    if (canvasEl) canvasEl.style.display = "block";
 
-      const ctx = canvasEl.getContext("2d");
-      chartInstances.weeklyChart = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels: data.map(item => item.tarih || 'Bilinmiyor'),
-          datasets: [{
-            label: "Yeni Ürün Sayısı",
-            data: data.map(item => item.count || 0),
-            backgroundColor: "rgba(218,30,30,0.2)",
-            borderColor: "#d00000",
-            borderWidth: 2,
-            fill: true,
-            tension: 0.3
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: { 
-              beginAtZero: true,
-              ticks: {
-                precision: 0
-              }
-            }
-          }
-        }
-      });
-    } catch (err) {
-      console.error("Haftalık grafiği yüklenirken hata:", err);
-      if (loadingEl) loadingEl.style.display = "none";
-      if (errorEl) {
-        errorEl.textContent = `Haftalık grafiği yüklenemedi: ${err.message}`;
-        errorEl.style.display = "block";
-      }
-    }
+    if (chartInstances.weeklyChart) chartInstances.weeklyChart.destroy();
+
+    const ctx = canvasEl.getContext("2d");
+    chartInstances.weeklyChart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: data.map(item => item.tarih || 'Bilinmiyor'),
+        datasets: [{
+          label: "Yeni Ürün Sayısı",
+          data: data.map(item => item.count || 0),
+          backgroundColor: "rgba(218,30,30,0.2)",
+          borderColor: "#d00000",
+          borderWidth: 2,
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  } catch (err) {
+    console.error("Haftalık grafiği yüklenirken hata:", err);
+    if (loadingEl) loadingEl.style.display = "none";
+    if (errorEl) { errorEl.textContent = `Haftalık grafiği yüklenemedi: ${err.message}`; errorEl.style.display = "block"; }
   }
+}
+
+// ===============================
+// 4️⃣ Ürün Yaşlandırma Tablosu
+// ===============================
+async function loadAgeingTable() {
+  const loadingEl = document.getElementById("ageingTableLoading");
+  const errorEl = document.getElementById("ageingTableError");
+  const tableEl = document.getElementById("ageingTable");
+  const tbodyEl = document.getElementById("ageingTableBody");
+
+  try {
+    if (loadingEl) loadingEl.style.display = "block";
+    if (errorEl) errorEl.style.display = "none";
+    if (tableEl) tableEl.style.display = "none";
+
+    const res = await fetch("/api/reports/ageing");
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) throw new Error("Veri bulunamadı veya format hatalı");
+
+    tbodyEl.innerHTML = "";
+    let toplam = 0;
+
+    data.forEach(item => {
+      const row = document.createElement("tr");
+
+      const aralikCell = document.createElement("td");
+      aralikCell.textContent = item._id || "Bilinmiyor";
+
+      const countCell = document.createElement("td");
+      countCell.textContent = item.count || 0;
+
+      toplam += item.count || 0;
+
+      row.appendChild(aralikCell);
+      row.appendChild(countCell);
+
+      tbodyEl.appendChild(row);
+    });
+
+    // Toplam satırı
+    const totalRow = document.createElement("tr");
+    const totalLabelCell = document.createElement("td");
+    totalLabelCell.textContent = "Toplam";
+    totalLabelCell.style.fontWeight = "bold";
+
+    const totalCountCell = document.createElement("td");
+    totalCountCell.textContent = toplam;
+    totalCountCell.style.fontWeight = "bold";
+
+    totalRow.appendChild(totalLabelCell);
+    totalRow.appendChild(totalCountCell);
+    tbodyEl.appendChild(totalRow);
+
+    if (loadingEl) loadingEl.style.display = "none";
+    if (tableEl) tableEl.style.display = "table";
+
+  } catch (err) {
+    console.error("Ageing tablosu yüklenirken hata:", err);
+    if (loadingEl) loadingEl.style.display = "none";
+    if (errorEl) { errorEl.textContent = `Tablo yüklenemedi: ${err.message}`; errorEl.style.display = "block"; }
+  }
+}
 
   function listeleEnvanter(category) {
     closeAllMenus();

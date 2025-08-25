@@ -116,5 +116,50 @@ router.get('/weekly', async (req, res) => {
     }
   });
   
+  router.get("/ageing", async (req, res) => {
+    try {
+      const now = new Date();
+      const threeMonthsAgo = new Date();
+      threeMonthsAgo.setMonth(now.getMonth() - 3);
+  
+      const sixMonthsAgo = new Date();
+      sixMonthsAgo.setMonth(now.getMonth() - 6);
+  
+      const data = await Bilgisayar.aggregate([
+        {
+          $project: {
+            aralik: {
+              $switch: {
+                branches: [
+                  { case: { $gte: ["$tarih", threeMonthsAgo] }, then: "0-3 Ay" },
+                  {
+                    case: {
+                      $and: [
+                        { $lt: ["$tarih", threeMonthsAgo] },
+                        { $gte: ["$tarih", sixMonthsAgo] }
+                      ]
+                    },
+                    then: "3-6 Ay"
+                  }
+                ],
+                default: "6+ Ay"
+              }
+            }
+          }
+        },
+        {
+          $group: {
+            _id: "$aralik",
+            count: { $sum: 1 }
+          }
+        }
+      ]);
+  
+      res.json(data);
+    } catch (err) {
+      console.error("Ageing raporu hatası:", err);
+      res.status(500).json({ error: "Rapor oluşturulamadı" });
+    }
+  });
 
 module.exports = router;
