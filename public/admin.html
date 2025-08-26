@@ -835,75 +835,72 @@ laptopMenu.addEventListener('click', (e) => {
   // 📄 Raporlar Sayfası
   // =============================================
   function showReports() {
-    content.innerHTML = `
-      <h1>Raporlar</h1>
-      <p>Burada tüm envanter raporlarını PDF veya Excel formatında indirebilirsiniz.</p>
+  content.innerHTML = `
+    <h1>Raporlar</h1>
+    <p>Burada tüm envanter raporlarını PDF veya Excel formatında indirebilirsiniz.</p>
 
-      <section id="reportsList">
-        <div class="report-item">
-          <h3>Kategori Bazlı Ürün Raporu</h3>
-          <div class="btn-group">
-            <button class="btn-export pdf" onclick="generatePdfReport('categoryReportContainer', 'Kategori_Raporu_Detay')">PDF İndir</button>
-            <button class="btn-export excel" onclick="exportChartToExcel('categoryData', 'Kategori_Raporu')">Excel İndir</button>
-          </div>
-        </div>
-        
-        <div class="report-item">
-          <h3>Konum Bazlı Ürün Raporu</h3>
-          <div class="btn-group">
-            <button class="btn-export pdf" onclick="generatePdfReport('locationReportContainer', 'Konum_Raporu_Detay')">PDF İndir</button>
-            <button class="btn-export excel" onclick="exportChartToExcel('locationData', 'Konum_Raporu')">Excel İndir</button>
-          </div>
-        </div>
-        
-        <div class="report-item">
-          <h3>Son 7 Günlük Ürün Raporu</h3>
-          <div class="btn-group">
-            <button class="btn-export pdf" onclick="generatePdfReport('weeklyReportContainer', 'Son_7_Gun_Raporu_Detay')">PDF İndir</button>
-            <button class="btn-export excel" onclick="exportChartToExcel('weeklyData', 'Son_7_Gun_Raporu')">Excel İndir</button>
-          </div>
-        </div>
-
-        <div class="report-item">
-          <h3>Ürün Yaşlandırma Raporu</h3>
-          <div class="btn-group">
-            <button class="btn-export pdf" onclick="generatePdfReport('ageingReportContainer', 'Yaslandirma_Raporu_Detay')">PDF İndir</button>
-            <button class="btn-export excel" onclick="exportTableToExcel('ageingData', 'Yaslandirma_Raporu')">Excel İndir</button>
-          </div>
-        </div>
-      </section>
-
-      <div id="hiddenReports" style="display: none;">
-        <div class="chart-container" id="categoryReportContainer">
-          <h2 style="text-align: center; color: #b21f1f;">Kategori Bazlı Ürünler</h2>
-          <canvas id="categoryChart"></canvas>
-        </div>
-        <div class="chart-container" id="locationReportContainer">
-          <h2 style="text-align: center; color: #b21f1f;">Konum Bazlı Ürünler</h2>
-          <canvas id="locationChart"></canvas>
-        </div>
-        <div class="chart-container" id="weeklyReportContainer">
-          <h2 style="text-align: center; color: #b21f1f;">Son 7 Gün Kayıtları</h2>
-          <canvas id="weeklyChart"></canvas>
-        </div>
-        <div class="chart-container" id="ageingReportContainer">
-          <h2 style="text-align: center; color: #b21f1f;">Ürün Yaşlandırma Raporu</h2>
-          <table id="ageingTable" style="width:100%; border-collapse: collapse;" border="1">
-            <thead>
-              <tr>
-                <th>Yaş Aralığı</th>
-                <th>Ürün Sayısı</th>
-              </tr>
-            </thead>
-            <tbody id="ageingTableBody"></tbody>
-          </table>
-        </div>
+    <section class="report-item">
+      <h3>Kategori Bazlı Ürün Raporu</h3>
+      <div class="chart-container" id="categoryReportContainer">
+        <canvas id="categoryChart"></canvas>
       </div>
-    `;
+      <div class="btn-group">
+        <button class="btn-export pdf" onclick="generatePdfFromCanvas('categoryChart','Kategori_Raporu')">PDF İndir</button>
+        <button class="btn-export excel" onclick="exportChartToExcel('categoryData','Kategori_Raporu')">Excel İndir</button>
+      </div>
+    </section>
 
+    <section class="report-item">
+      <h3>Konum Bazlı Ürün Raporu</h3>
+      <div class="chart-container" id="locationReportContainer">
+        <canvas id="locationChart"></canvas>
+      </div>
+      <div class="btn-group">
+        <button class="btn-export pdf" onclick="generatePdfFromCanvas('locationChart','Konum_Raporu')">PDF İndir</button>
+        <button class="btn-export excel" onclick="exportChartToExcel('locationData','Konum_Raporu')">Excel İndir</button>
+      </div>
+    </section>
+
+    <section class="report-item">
+      <h3>Son 7 Günlük Ürün Raporu</h3>
+      <div class="chart-container" id="weeklyReportContainer">
+        <canvas id="weeklyChart"></canvas>
+      </div>
+      <div class="btn-group">
+        <button class="btn-export pdf" onclick="generatePdfFromCanvas('weeklyChart','Son_7_Gun_Raporu')">PDF İndir</button>
+        <button class="btn-export excel" onclick="exportChartToExcel('weeklyData','Son_7_Gun_Raporu')">Excel İndir</button>
+      </div>
+    </section>
+
+    <section class="report-item">
+      <h3>Ürün Yaşlandırma Raporu</h3>
+      <div class="chart-container" id="ageingReportContainer">
+        <table id="ageingTable" style="width:100%; border-collapse: collapse;" border="1">
+          <thead>
+            <tr>
+              <th>Yaş Aralığı</th>
+              <th>Ürün Sayısı</th>
+            </tr>
+          </thead>
+          <tbody id="ageingTableBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-group">
+        <button class="btn-export pdf" onclick="generatePdfFromElement('ageingReportContainer','Yaslandirma_Raporu')">PDF İndir</button>
+        <button class="btn-export excel" onclick="exportTableToExcel('ageingData','Yaslandirma_Raporu')">Excel İndir</button>
+      </div>
+    </section>
+  `;
+
+  // grafikleri & tabloyu çiz
+  loadCategoryChart("categoryChart");
+  loadLocationChart("locationChart");
+  loadWeeklyChart("weeklyChart");
+  loadAgeingTable("ageingTable", "ageingTableBody");
+}
     // Yeni sayfadaki gizli elementleri yükle
     loadAllReportsData();
-  }
+  
 
   // =============================================
   // 📊 Dashboard Sayfası
@@ -965,21 +962,35 @@ laptopMenu.addEventListener('click', (e) => {
   }
 
   // PDF Oluşturma Fonksiyonu
-  function generatePdfReport(containerId, filename) {
-    const element = document.getElementById(containerId);
-    if (!element) {
-        alert("PDF'e aktarılacak alan bulunamadı. Lütfen önce 'Raporlar' sayfasına gidin.");
-        return;
-    }
-    const options = {
-        margin: [10, 10, 10, 10], 
-        filename: `${filename}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
-    html2pdf().from(element).set(options).save();
-  }
+  function generatePdfFromCanvas(canvasId, fileName) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return alert("Grafik bulunamadı.");
+
+  const imgData = canvas.toDataURL("image/png");
+  const tempDiv = document.createElement("div");
+  tempDiv.style.textAlign = "center";
+  tempDiv.innerHTML = `
+    <h2 style="color:#b21f1f; margin-bottom:20px;">${fileName}</h2>
+    <img src="${imgData}" style="width:100%; max-height:700px; object-fit:contain;" />
+  `;
+  document.body.appendChild(tempDiv);
+
+  html2pdf()
+    .set({ margin: 10, filename: fileName + ".pdf", html2canvas: { scale: 2 } })
+    .from(tempDiv)
+    .save()
+    .then(() => document.body.removeChild(tempDiv));
+}
+
+function generatePdfFromElement(elementId, fileName) {
+  const el = document.getElementById(elementId);
+  if (!el) return alert("İçerik bulunamadı.");
+  html2pdf()
+    .set({ margin: 10, filename: fileName + ".pdf", html2canvas: { scale: 2 } })
+    .from(el)
+    .save();
+}
+
 
   // =============================================
   // 📈 Grafik Verilerini Excel'e Aktarma Fonksiyonu
