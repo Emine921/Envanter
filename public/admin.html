@@ -657,10 +657,13 @@
       </li>
       <li id="atilDepoMenu">Atıl Depo</li>
       <li id="eAtikMenu">Elektronik Atık</li>
-      <li id="settingsMenu">Ayarlar</li>
+      <li id="settingsMenu">Ayarlar
+        <ul class="submenu">
+          <li id="logoutMenu" style="cursor: pointer;">Çıkış Yap</li>
+        </ul>
+      </li>
     </ul>
   </nav>
-
 
 <main id="content">
   <h1>Dashboard</h1>
@@ -800,6 +803,7 @@
   const inventoryMenu = document.getElementById('inventoryMenu');
   const atilDepoMenu = document.getElementById('atilDepoMenu');
   const eAtikMenu = document.getElementById('eAtikMenu');
+  const logoutMenu = document.getElementById('logoutMenu'); // Yeni eklenen buton için değişken tanımlandı
 
   let currentData = [];
   let chartInstances = {};
@@ -854,6 +858,54 @@ laptopMenu.addEventListener('click', (e) => {
     closeAllMenus();
     reportsMenu.classList.add('active');
     showReports();
+  });
+  
+  const settingsMenu = document.getElementById('settingsMenu');
+
+  // ... (diğer kodlar)
+
+  // Settings menüsü için tıklama olayını ekle
+  settingsMenu.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const submenu = settingsMenu.querySelector('.submenu');
+    submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+  });
+
+  // Çıkış Yap butonu için tıklama olayı eklendi
+  logoutMenu.addEventListener('click', () => {
+    // Custom confirm modal'ı göster
+    const confirmModal = document.getElementById('customConfirmModal');
+    const confirmMessage = document.getElementById('confirmMessage');
+    const confirmYesBtn = document.getElementById('confirmYesBtn');
+    const confirmNoBtn = document.getElementById('confirmNoBtn');
+
+    confirmMessage.textContent = "Çıkış yapmak istediğinizden emin misiniz?";
+    confirmModal.style.display = 'flex';
+
+    confirmYesBtn.onclick = () => {
+      confirmModal.style.display = 'none';
+
+      // Çıkış işlemini yap
+      // Gerçek bir uygulamada burada sunucuya logout isteği gönderilir.
+      
+      // Çıkış yapıldığını belirten alert modal'ı göster
+      const alertModal = document.getElementById('customAlertModal');
+      const alertMessage = document.getElementById('alertMessage');
+      const alertOkBtn = document.getElementById('alertOkBtn');
+
+      alertMessage.textContent = "Başarıyla çıkış yapıldı.";
+      alertModal.style.display = 'flex';
+
+      alertOkBtn.onclick = () => {
+        alertModal.style.display = 'none';
+        // Kullanıcıyı login sayfasına yönlendir
+        window.location.href = 'login.html';
+      };
+    };
+
+    confirmNoBtn.onclick = () => {
+      confirmModal.style.display = 'none';
+    };
   });
 
   // =============================================
