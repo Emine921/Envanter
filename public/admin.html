@@ -755,6 +755,31 @@
   </div>
 </div>
 
+<div id="customConfirmModal" class="modal-overlay">
+  <div class="modal-content">
+    <h2 id="confirmTitle">Uyarı</h2>
+    <div id="confirmMessage" style="text-align: center; margin-bottom: 20px;">
+      Bu işlemi yapmak istediğinize emin misiniz?
+    </div>
+    <div style="display: flex; justify-content: center; gap: 15px;">
+      <button id="confirmYesBtn" class="btn-export pdf">Evet</button>
+      <button id="confirmNoBtn" class="btn-export excel">Hayır</button>
+    </div>
+  </div>
+</div>
+
+<div id="customAlertModal" class="modal-overlay">
+  <div class="modal-content">
+    <h2 id="alertTitle" style="color: #b21f1f;">Bilgi</h2>
+    <div id="alertMessage" style="text-align: center; margin-bottom: 20px;">
+      İşlem başarıyla tamamlandı.
+    </div>
+    <div style="display: flex; justify-content: center;">
+      <button id="alertOkBtn" class="btn-export pdf">Tamam</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
 
@@ -1573,66 +1598,95 @@ function renderTablo(data, atilDepoModu = false, eAtikModu = false) {
     });
 
     document.querySelectorAll('.silBtn').forEach(btn => {
-      btn.onclick = () => {
-        const id = btn.getAttribute('data-id');
-        const category = btn.getAttribute('data-category');
-        if (confirm('Bu ürünü atıl depoya göndermek istediğinize emin misiniz?')) {
-          fetch(`/api/${category}/sil/${id}`, { method: 'PUT' })
-            .then(res => res.json())
-            .then(res => {
-              alert(res.message || 'İşlem başarılı.');
-              listeleEnvanter(category);
-            })
-            .catch(err => {
-              alert('İşlem sırasında hata oluştu.');
-              console.error(err);
-            });
-        }
-      };
-    });
-
-    document.querySelectorAll('.eAtikBtn').forEach(btn => {
-      btn.onclick = () => {
-        const id = btn.getAttribute('data-id');
-        const category = btn.getAttribute('data-category');
-        if (confirm('Bu ürünü elektronik atığa göndermek istediğinize emin misiniz?')) {
-          fetch(`/api/${category}/e-atik/${id}`, { method: 'PUT' })
-            .then(res => res.json())
-            .then(res => {
-              alert(res.message || 'İşlem başarılı.');
-              listeleAtilDepo();
-            })
-            .catch(err => {
-              alert('İşlem sırasında hata oluştu.');
-              console.error(err);
-            });
-        }
-      };
-    });
-
-    document.querySelectorAll('.geriAlBtn').forEach(btn => {
   btn.onclick = () => {
     const id = btn.getAttribute('data-id');
     const category = btn.getAttribute('data-category');
-    const listType = btn.getAttribute('data-list-type'); // Yeni eklenen satır
 
-    if (confirm('Bu ürünü envantere geri almak istediğinize emin misiniz?')) {
-      fetch(`/api/${category}/geri-al/${id}`, { method: 'PUT' })
-        .then(res => res.json())
-        .then(res => {
-          alert(res.message || 'İşlem başarılı.');
-          // listType'a göre doğru fonksiyonu çağır
-          if (listType === 'atilDepo') {
+    // Varsayılan confirm() yerine customConfirm() kullanıyoruz
+    customConfirm('Bu ürünü atıl depoya göndermek istediğinize emin misiniz?', function(onay) {
+      if (onay) {
+        // Kullanıcı "Evet" dedi, işlemi başlat
+        fetch(`/api/${category}/sil/${id}`, { method: 'PUT' })
+          .then(res => res.json())
+          .then(res => {
+            // alert() yerine customAlert() kullanıyoruz
+            customAlert(res.message || 'İşlem başarılı.');
+            listeleEnvanter(category);
+          })
+          .catch(err => {
+            // alert() yerine customAlert() kullanıyoruz
+            customAlert('İşlem sırasında hata oluştu.');
+            console.error(err);
+          });
+      } else {
+        // Kullanıcı "Hayır" dedi, işlemi iptal et
+        console.log('Atıl depoya gönderme işlemi iptal edildi.');
+      }
+    });
+  };
+});
+document.querySelectorAll('.eAtikBtn').forEach(btn => {
+  btn.onclick = () => {
+    const id = btn.getAttribute('data-id');
+    const category = btn.getAttribute('data-category');
+    
+    // Varsayılan confirm() yerine customConfirm() kullanıyoruz
+    customConfirm('Bu ürünü elektronik atığa göndermek istediğinize emin misiniz?', function(onay) {
+      if (onay) {
+        // Kullanıcı "Evet" dedi, işlemi başlat
+        fetch(`/api/${category}/e-atik/${id}`, { method: 'PUT' })
+          .then(res => res.json())
+          .then(res => {
+            // alert() yerine customAlert() kullanıyoruz
+            customAlert(res.message || 'İşlem başarılı.');
             listeleAtilDepo();
-          } else if (listType === 'eAtik') {
-            listeleEAtik();
-          }
-        })
-        .catch(err => {
-          alert('İşlem sırasında hata oluştu.');
-          console.error(err);
-        });
-    }
+          })
+          .catch(err => {
+            // alert() yerine customAlert() kullanıyoruz
+            customAlert('İşlem sırasında hata oluştu.');
+            console.error(err);
+          });
+      } else {
+        // Kullanıcı "Hayır" dedi, işlemi iptal et
+        console.log('Elektronik atığa gönderme işlemi iptal edildi.');
+      }
+    });
+  };
+});
+
+document.querySelectorAll('.geriAlBtn').forEach(btn => {
+  btn.onclick = () => {
+    const id = btn.getAttribute('data-id');
+    const category = btn.getAttribute('data-category');
+    const listType = btn.getAttribute('data-list-type');
+
+    // Varsayılan confirm() yerine customConfirm() kullanıyoruz
+    customConfirm('Bu ürünü envantere geri almak istediğinize emin misiniz?', function(onay) {
+      if (onay) {
+        // Kullanıcı "Evet" dedi, işlemi başlat
+        fetch(`/api/${category}/geri-al/${id}`, { method: 'PUT' })
+          .then(res => res.json())
+          .then(res => {
+            // alert() yerine customAlert() kullanıyoruz
+            customAlert(res.message || 'İşlem başarılı.'); 
+            
+            // listType'a göre doğru fonksiyonu çağır
+            if (listType === 'atilDepo') {
+              listeleAtilDepo();
+            } else if (listType === 'eAtik') {
+              listeleEAtik();
+            }
+          })
+          .catch(err => {
+            // alert() yerine customAlert() kullanıyoruz
+            customAlert('İşlem sırasında hata oluştu.');
+            console.error(err);
+          });
+      } else {
+        // Kullanıcı "Hayır" dedi, işlemi iptal et
+        console.log('Geri alma işlemi iptal edildi.');
+      }
+    });
   };
 });
 
@@ -1986,6 +2040,62 @@ function renderTablo(data, atilDepoModu = false, eAtikModu = false) {
         }
     };
   }
+
+  // =============================================
+// ⚠️ Kendi Özel Confirm Modalınız
+// =============================================
+function customConfirm(message, callback) {
+  const modal = document.getElementById('customConfirmModal');
+  const confirmMessage = document.getElementById('confirmMessage');
+  const yesBtn = document.getElementById('confirmYesBtn');
+  const noBtn = document.getElementById('confirmNoBtn');
+
+  // Mesajı güncelle
+  confirmMessage.innerText = message;
+
+  // Modal'ı görünür yap
+  modal.style.display = 'flex';
+
+  // Event listener'ları sıfırla (önceki tıklamaları önlemek için)
+  yesBtn.onclick = null;
+  noBtn.onclick = null;
+
+  // 'Evet' butonuna tıklandığında
+  yesBtn.onclick = function() {
+    modal.style.display = 'none'; // Modal'ı gizle
+    if (callback) {
+      callback(true); // Callback fonksiyonunu 'true' ile çağır
+    }
+  };
+
+  // 'Hayır' butonuna tıklandığında
+  noBtn.onclick = function() {
+    modal.style.display = 'none'; // Modal'ı gizle
+    if (callback) {
+      callback(false); // Callback fonksiyonunu 'false' ile çağır
+    }
+  };
+}
+
+// =============================================
+// ⚠️ Kendi Özel Alert Modalınız
+// =============================================
+function customAlert(message) {
+  const modal = document.getElementById('customAlertModal');
+  const alertMessageEl = document.getElementById('alertMessage');
+  const okBtn = document.getElementById('alertOkBtn');
+
+  // Mesajı güncelle
+  alertMessageEl.innerText = message;
+
+  // Modal'ı görünür yap
+  modal.style.display = 'flex';
+
+  // Butona tıklandığında modalı gizle
+  okBtn.onclick = function() {
+    modal.style.display = 'none';
+  };
+}
 
   document.querySelectorAll('li[data-action="listele"]').forEach(li => {
     li.addEventListener('click', () => {
